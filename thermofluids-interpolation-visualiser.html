@@ -749,5 +749,6 @@ for(const id of ['reset','waterExample','temperatureExample','clear']){const old
 $('session4').onclick=()=>{targetSelect.value='property';$('rn').value='Specific entropy (kJ/(kg·K))';$('cn').value='Pressure (MPa)';$('hn').value='Specific enthalpy (kJ/kg)';$('independent').checked=true;$('rr0').value='0.9389';$('rr1').value='0.9733';numericInputIds.forEach((id,i)=>$(id).value=['0.9267','0.9614','1.20','1.40','278.27','285.47','289.64','297.10','0.9462','1.30'][i]);stage=0;draw();desc.innerHTML='<p><b>Session 4 example</b> — Determine isentropic enthalpy at the known entropy and pressure. Interpolate at each bounding pressure using its own entropy bounds, then interpolate across pressure.</p>';desc.hidden=false;};
 for(const id of ['rn','cn','independent','rr0','rr1'])$(id).addEventListener('input',()=>{desc.hidden=true;});
 </script>
+    <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4219d3973b8540cb8587c47d8fcc4cd3"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
