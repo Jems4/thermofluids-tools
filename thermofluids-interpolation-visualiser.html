@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Interpolation Visualiser</title>
+<style>
+/* SECTION 1: Appearance and layout */
+* {
+    box-sizing:border-box
+}
+
+body {
+    font:16px system-ui,sans-serif;
+    color:#243244;
+    background:#f5f7fa;
+    margin:0
+}
+
+main {
+    max-width:850px;
+    margin:auto;
+    padding:24px
+}
+
+section {
+    background:white;
+    border:1px solid #dbe2ea;
+    border-radius:12px;
+    padding:20px;
+    margin:16px 0
+}
+
+h1 {
+    font-size:28px
+}
+
+h2 {
+    font-size:19px;
+    margin-top:0
+}
+
+label {
+    display:block;
+    font-size:14px
+}
+
+input {
+    width:100%;
+    padding:9px;
+    border:1px solid #8795a5;
+    border-radius:5px;
+    font:inherit;
+    margin-top:5px
+}
+
+ .grid {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px
+}
+
+.variable-grid {
+    grid-template-columns: 1fr;
+}
+
+.target-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+table {
+    width:100%;
+    table-layout:fixed;
+    border-spacing:8px;
+    text-align:center
+}
+
+button {
+    font:inherit;
+    padding:10px 16px;
+    border:1px solid #718096;
+    border-radius:6px;
+    background:white;
+    cursor:pointer
+}
+
+button.primary {
+    background:#174c85;
+    color:white
+}
+
+button:disabled {
+    opacity:.4;
+    cursor:default
+}
+
+svg {
+    width:100%;
+    height:auto
+}
+
+ .blue {
+    color:#1765b0
+}
+
+.orange {
+    color:#a65308
+}
+
+.green {
+    color:#087650
+}
+
+#error {
+    color:#a32424
+}
+
+#solution p {
+    overflow-wrap:anywhere
+}
+
+small {
+    color:#526174
+}
+
+ @media(max-width:480px) {
+    main {
+    padding:10px
+}
+
+section {
+    padding:12px
+}
+
+.grid {
+    gap:6px
+}
+
+table {
+    border-spacing:3px
+}
+
+
+}
+
+/* Separate the row and column variable headings in the input table. */
+.property-table .axis-column {
+    width: 34px;
+}
+
+.property-table .row-axis {
+    vertical-align: middle;
+    padding: 0;
+}
+
+.property-table .row-axis span {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    display: inline-block;
+    max-height: 180px;
+    overflow-wrap: anywhere;
+}
+
+.property-table .column-axis {
+    padding: 4px 0;
+}
+
+[hidden]{display:none!important} .modebar{display:flex;gap:8px;flex-wrap:wrap} select{font:inherit;padding:8px;border:1px solid #8795a5;border-radius:5px;max-width:100%} #practiceTable th,#practiceTable td{padding:8px;background:#f0f3f7} #feedback{font-weight:600} select{display:block;width:100%;margin-top:5px} nav{margin-bottom:16px} 
+#singleSolution .equation, #solution .equation {display:flex;align-items:center;justify-content:center;gap:.3em;flex-wrap:wrap;font-size:1.15em;margin:12px 0;font-variant-numeric:tabular-nums}
+#singleSolution .frac, #solution .frac {display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;line-height:1.35}
+#singleSolution .frac > span:first-child, #solution .frac > span:first-child {border-bottom:1px solid currentColor;padding:0 .25em}
+#singleSolution .frac > span:last-child, #solution .frac > span:last-child {padding:0 .25em}
+#singleSolution .relation {padding:10px;background:#f5f7fa;border-radius:6px}
+#singleSolution .fraction-value {color:#1765b0;font-weight:bold}
+
+.example-actions,.solution-nav {display:flex; flex-wrap:wrap; gap:8px; align-items:center;}
+.example-actions {margin:12px 0;}
+.reset-action {display:flex; justify-content:flex-end; margin:10px 0;}
+button.clear-action {color:#a32424; border-color:#b65b5b; background:#fff7f7;}
+.solution-nav {margin:12px 0 16px; padding-bottom:12px; border-bottom:1px solid #dbe2ea;}
+#spGenerate { margin-top: 12px; }
+#spAnswer + .modebar { margin-top: 12px; }
+#spSource + h2 { margin-top: 24px; padding-top: 20px; border-top: 1px solid #d6dfe9; }
+
+.intro-method{display:grid;grid-template-columns:120px minmax(0,1fr);gap:20px;align-items:center;padding:18px 0;border-bottom:1px solid #dbe2ea}.intro-method:last-child{border-bottom:0}.intro-method h3{margin:0 0 6px;font-size:18px}.intro-method p{margin:6px 0}.intro-method button{padding:6px 12px;margin-top:6px;color:#174c85}.intro-method svg{max-width:120px}.intro-use{display:grid;grid-template-columns:1fr 1fr;gap:20px}.intro-note{background:#f5f7fa;padding:14px;border-radius:6px}.intro-sources{text-align:left;border-spacing:0}.intro-sources th,.intro-sources td{padding:8px;border-bottom:1px solid #dbe2ea}.intro-sources th:first-child{width:24%}@media(max-width:480px){.intro-method{grid-template-columns:80px minmax(0,1fr);gap:12px}.intro-use{grid-template-columns:1fr}}
+
+#separateBoundsTable {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:16px 0 24px}
+.separate-card {border:1px solid #dbe2ea;border-radius:8px;padding:14px;min-width:0}
+.separate-card>label {font-weight:700;color:#1963ad}.separate-card.second>label{color:#a45006}
+.separate-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px;align-items:end}
+.separate-fields strong{font-size:.88em;overflow-wrap:anywhere}.separate-card input{width:100%;min-width:0}
+@media(max-width:600px){#separateBoundsTable{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<!-- SECTION 2: Page structure and input fields -->
+<main>
+ <h1>
+  Interpolation Visualiser
+ </h1>
+ <nav class="modebar" aria-label="Interpolation type"><button id="tabIntro" class="primary" aria-pressed="true">Introduction</button><button id="tabSingle" aria-pressed="false">Single interpolation</button><button id="tabDouble" aria-pressed="false">Double interpolation</button></nav>
+<div id="introPanel"><p>Develop your understanding of linear interpolation using thermodynamic property tables through interactive visualisations, step-by-step worked solutions and randomly generated practice problems.</p><section><h2>Which interpolation method do I need?</h2><div class="intro-method"><svg viewBox="0 0 120 110" aria-hidden="true" focusable="false"><line x1="12" y1="12" x2="12" y2="98" stroke="#94a3b8" stroke-width="1" /><line x1="12" y1="98" x2="112" y2="98" stroke="#94a3b8" stroke-width="1" /><line x1="25" y1="80" x2="103" y2="17" stroke="#243244" stroke-width="2" /><line x1="12" y1="48.5" x2="64" y2="48.5" stroke="#087650" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="64" y1="48.5" x2="64" y2="98" stroke="#087650" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="25" cy="80" r="5" fill="#64748b"/><circle cx="103" cy="17" r="5" fill="#64748b"/><circle cx="64" cy="48.5" r="6" fill="#087650"/><text x="75" y="40" fill="#087650" font-size="16" text-anchor="middle">?</text></svg><div><h3>Single interpolation</h3><p>Use two neighbouring table entries to determine an unknown property from a known property.</p><small>Typically used with saturated temperature and pressure tables.</small><p>T → h<sub>g</sub></p><button id="introSingleExample">Explore single interpolation</button></div></div><div class="intro-method"><svg viewBox="0 0 120 110" aria-hidden="true" focusable="false"><rect x="15" y="15" width="90" height="80" fill="none" stroke="#94a3b8"/><line x1="15" y1="15" x2="15" y2="95" stroke="#1765b0" stroke-width="2.5" /><line x1="105" y1="15" x2="105" y2="95" stroke="#a65308" stroke-width="2.5" /><line x1="15" y1="55.0" x2="105" y2="55.0" stroke="#087650" stroke-width="2.5" /><circle cx="15" cy="15" r="5" fill="#64748b"/><circle cx="15" cy="95" r="5" fill="#64748b"/><circle cx="105" cy="15" r="5" fill="#64748b"/><circle cx="105" cy="95" r="5" fill="#64748b"/><circle cx="15" cy="55.0" r="5" fill="#1765b0"/><circle cx="105" cy="55.0" r="5" fill="#a65308"/><circle cx="60" cy="55.0" r="6" fill="#087650"/><text x="60" y="43.0" fill="#087650" font-size="16" text-anchor="middle">?</text></svg><div><h3>Double interpolation — forward</h3><p>Use four neighbouring table entries to determine an unknown tabulated property from two known properties, commonly temperature and pressure.</p><small>Typically used with superheated property tables.</small><p>T, P → h</p><button id="introForwardExample">Explore forward interpolation</button></div></div><div class="intro-method"><svg viewBox="0 0 120 110" aria-hidden="true" focusable="false"><rect x="15" y="25" width="90" height="75" fill="none" stroke="#94a3b8"/><line x1="15" y1="25" x2="15" y2="100" stroke="#1765b0" stroke-width="2.5" /><line x1="105" y1="25" x2="105" y2="100" stroke="#a65308" stroke-width="2.5" /><line x1="15" y1="62.5" x2="105" y2="62.5" stroke="#087650" stroke-width="2.5" /><circle cx="15" cy="25" r="5" fill="#64748b"/><circle cx="15" cy="100" r="5" fill="#64748b"/><circle cx="105" cy="25" r="5" fill="#64748b"/><circle cx="105" cy="100" r="5" fill="#64748b"/><circle cx="15" cy="62.5" r="5" fill="#1765b0"/><circle cx="105" cy="62.5" r="5" fill="#a65308"/><line x1="60" y1="25" x2="60" y2="62.5" stroke="#087650" stroke-width="2" stroke-dasharray="4 3"/><circle cx="60" cy="25" r="5.5" fill="#087650"/><rect x="36" y="51.5" width="48" height="22" rx="4" fill="#d4e5e1"/><text x="60" y="66.5" font-size="11" fill="#087650" text-anchor="middle">Known</text><text x="60" y="14" fill="#087650" font-size="16" text-anchor="middle">?</text></svg><div><h3>Double interpolation — inverse</h3><p>Use four neighbouring table entries to determine an unknown temperature or pressure from a known tabulated property and either temperature or pressure.</p><small>Typically used with superheated property tables.</small><p>T, v → P &nbsp; or &nbsp; P, v → T</p><button id="introPressureExample">Find pressure example</button> <button id="introTemperatureExample">Find temperature example</button></div></div></section><section><h2>How to use this tool</h2><div class="intro-use"><div><h3>Enter your own data</h3><p>Use values from your own thermodynamic property tables. Follow the graphical explanation and reveal the worked solution one step at a time.</p></div><div><h3>Practise your skills</h3><p>Generate practice questions using real R-134a property data. Attempt the calculation independently, check your answer and access hints and worked solutions.</p></div></div></section><section><h2>Practice question sources</h2><table class="intro-sources"><thead><tr><th>Table</th><th>Description</th></tr></thead><tbody><tr><td>A-11</td><td>Saturated R-134a — Temperature table</td></tr><tr><td>A-12</td><td>Saturated R-134a — Pressure table</td></tr><tr><td>A-13</td><td>Superheated R-134a</td></tr></tbody></table><div class="intro-note"><b>Before you begin</b><p>Linear interpolation assumes an approximately linear relationship between neighbouring data points. Always use consistent units, adjacent table entries and values from the same phase region. This tool does not verify the physical validity of manually entered data.</p></div></section></div>
+<div id="doublePanel" hidden><p>
+  Use neighbouring entries in thermodynamic property tables to calculate an unknown property from two known properties using successive linear interpolations.
+ </p>
+ <div class="modebar"><button id="manualMode" class="primary" aria-pressed="true">Enter your own data</button> <button id="practiceMode" aria-pressed="false">Practice problems</button></div>
+<section id="practice" hidden>
+<h2>1. Generate a practice problem</h2>
+<div class="grid target-grid"><label>Interpolation type<select id="practiceKind"><option value="random">Random interpolation type</option><option value="property">Forward interpolation</option><option value="column">Inverse interpolation — find pressure</option><option value="row">Inverse interpolation — find temperature</option></select></label><label>Tabulated property <select id="propertyChoice"><option value="random">Random property</option><option value="2">Specific enthalpy</option><option value="1">Specific internal energy</option><option value="3">Specific entropy</option><option value="0">Specific volume</option></select></label></div>
+<p><button id="generate" class="primary">Generate new problem</button></p>
+<p id="question"></p><table id="practiceTable"></table><small id="source">Source: Table A–13, supplied R-134a property tables, pp. 929–930.</small>
+</section>
+<section id="attempt" hidden style="margin-top:20px"><h2>2. Calculate and check your answer</h2><label id="answerLabel" for="answer"></label><input id="answer" style="margin-bottom:10px" type="number" step="any"/><p><small id="precision"></small></p><button id="check" class="primary">Check answer</button> <button id="hintButton">Give me a hint</button><p id="feedback" role="status"></p><p id="hintText" hidden>Construct a new row at the target temperature by interpolating down each pressure column. Then interpolate across the new row.</p><button id="showWorked" disabled>Visualise solution</button><p><small>Submit an attempt to unlock the worked solution.</small></p></section>
+<section class="manual">
+  <h2>
+   1. Define your variables
+  </h2>
+  <p>Select the tabulated property and the variable to calculate.</p>
+  <div class="grid variable-grid">
+   <label>
+    Row variable
+    <select id="rn"><option selected>Temperature (°C)</option><option>Pressure (MPa)</option><option>Specific volume (m³/kg)</option><option>Specific internal energy (kJ/kg)</option><option>Specific enthalpy (kJ/kg)</option><option>Specific entropy (kJ/(kg·K))</option></select>
+   </label>
+   <label>
+    Column variable
+    <select id="cn"><option>Temperature (°C)</option><option selected>Pressure (MPa)</option><option>Specific volume (m³/kg)</option><option>Specific internal energy (kJ/kg)</option><option>Specific enthalpy (kJ/kg)</option><option>Specific entropy (kJ/(kg·K))</option></select>
+   </label>
+   <label>
+    Tabulated property — values inside the table
+    <select id="hn"><option>Temperature (°C)</option><option>Pressure (MPa)</option><option>Specific volume (m³/kg)</option><option>Specific internal energy (kJ/kg)</option><option selected>Specific enthalpy (kJ/kg)</option><option>Specific entropy (kJ/(kg·K))</option></select>
+   </label>
+   <label>Target variable — what you want to find<select id="doubleTarget"><option value="property">Tabulated property</option><option value="column">Column variable</option><option value="row">Row variable</option></select></label>
+  </div>
+ </section>
+ <section class="manual">
+  <h2>2. Enter your property data</h2>
+  <p>Enter the four surrounding values for <strong id="propertyLabel"></strong> from your property table.</p>
+  <div id="independentOption" style="margin:12px 0 20px"><label style="display:flex;align-items:center;gap:8px"><input id="independent" type="checkbox" style="width:auto"> Use different bounding values for each interpolation</label><small>Select this option if the two initial interpolations use different property intervals.</small></div><table id="sharedBoundsTable" class="property-table">
+   <colgroup>
+    <col class="axis-column"/>
+    <col/>
+    <col/>
+    <col/>
+   </colgroup>
+   <tr>
+    <td colspan="2"></td>
+    <th colspan="2" class="column-axis" scope="colgroup">
+     <span id="columnLabel"></span>
+    </th>
+   </tr>
+   <tr>
+    <td colspan="2"></td>
+    <th>
+     <label>
+      First column
+      <input id="c0" step="any" type="number" value="0.50"/>
+     </label>
+    </th>
+    <th>
+     <label>
+      Second column
+      <input id="c1" step="any" type="number" value="0.60"/>
+     </label>
+    </th>
+   </tr>
+   <tr>
+    <th rowspan="2" class="row-axis" scope="rowgroup">
+     <span id="rowLabel"></span>
+    </th>
+    <th>
+     <label>
+      First row
+      <input id="r0" step="any" type="number" value="60"/>
+     </label>
+    </th>
+    <td>
+     <input aria-label="Property at lower row and lower column" id="v00" step="any" type="number" value="301.50"/>
+    </td>
+    <td>
+     <label id="rightBound0" hidden>Row bound (second column)<input id="rr0" type="number" step="any"></label><input aria-label="Property at lower row and upper column" id="v01" step="any" type="number" value="299.98"/>
+    </td>
+   </tr>
+   <tr>
+    <th>
+     <label>
+      Second row
+      <input id="r1" step="any" type="number" value="70"/>
+     </label>
+    </th>
+    <td>
+     <input aria-label="Property at upper row and lower column" id="v10" step="any" type="number" value="311.10"/>
+    </td>
+    <td>
+     <label id="rightBound1" hidden>Row bound (second column)<input id="rr1" type="number" step="any"></label><input aria-label="Property at upper row and upper column" id="v11" step="any" type="number" value="309.73"/>
+    </td>
+   </tr>
+  </table>
+<div id="separateBoundsTable" hidden><div class="separate-card first"><label for="c0" id="sepCol0"></label><div id="slot-c0"></div><div class="separate-fields"><strong id="sepRow0"></strong><strong id="sepProp0"></strong><div id="slot-r0"></div><div id="slot-v00"></div><div id="slot-r1"></div><div id="slot-v10"></div></div></div><div class="separate-card second"><label for="c1" id="sepCol1"></label><div id="slot-c1"></div><div class="separate-fields"><strong id="sepRow1"></strong><strong id="sepProp1"></strong><div id="slot-rr0"></div><div id="slot-v01"></div><div id="slot-rr1"></div><div id="slot-v11"></div></div></div></div>
+  <div class="grid target-grid">
+   <label>
+    <span id="targetRowLabel">Target row</span>
+    <input id="rt" step="any" type="number" value="64"/>
+   </label>
+   <label>
+    <span id="targetColumnLabel">Target column</span>
+    <input id="ct" step="any" type="number" value="0.53"/>
+   </label>
+  </div>
+  <p>
+   <small>
+    Use consistent units and values from the same phase region. The tool cannot check the physical validity of your table data.
+   </small>
+  </p>
+  <div class="example-actions"><button id="reset">Load forward example</button>
+  <button id="waterExample">Load inverse example (pressure)</button>
+  <button id="temperatureExample">Load inverse example (temperature)</button>
+  <button id="session4">Session 4 example</button></div><div class="reset-action"><button id="clear" class="clear-action">
+   Clear numbers
+  </button></div>
+  <div id="exampleDescription" hidden></div>
+  <p id="error" role="alert">
+  </p>
+ </section>
+ <section id="worked">
+  <h2>
+   3. Build the solution
+  </h2>
+  <p id="prompt">
+  </p>
+  <svg aria-label="Step-by-step interpolation diagram" id="diagram" role="img" viewBox="0 0 640 380">
+  </svg>
+<div class="solution-nav"><button id="back">
+   Previous
+  </button>
+  <button class="primary" id="next">
+   Reveal next step
+  </button>
+  <button id="restart">
+   Hide solution
+  </button></div>
+
+  <div aria-live="polite" id="solution">
+  </div>
+  
+ </section>
+ <small>
+  Linear interpolation assumes approximately linear variation between neighbouring table entries. Calculations retain full numerical precision; calculated values are rounded for display using property-specific decimal places.
+ </small>
+</div>
+<div id="singlePanel" hidden>
+<p>Use two neighbouring table entries to calculate an intermediate property.</p>
+<div class="modebar"><button id="spManual" class="primary">Enter your own data</button><button id="spMode">Practice problems</button></div>
+<section id="spPractice" hidden><h2>1. Generate a practice problem</h2><div class="grid target-grid"><label>Property table<select id="spTable"><option value="random">Random table</option><option value="0">Table A-11 — Saturated R-134a: Temperature table</option><option value="1">Table A-12 — Saturated R-134a: Pressure table</option></select></label><label>Target property<select id="spProperty"></select></label></div><button id="spGenerate" class="primary">Generate practice question</button><p id="spQuestion"></p><table id="spData"></table><small id="spSource"></small><h2>2. Attempt the question</h2><label id="spAnswerLabel">Your answer</label><input id="spAnswer" type="number" step="any"><div class="modebar"><button id="spCheck" class="primary">Check answer</button><button id="spHint">Show hint</button><button id="spReveal" disabled>Reveal solution</button></div><p id="spFeedback" aria-live="polite"></p><p id="spHintText" hidden>Calculate the fraction of the interval occupied by the known value, then multiply the property difference by this fraction and add the starting property value.</p><small>Attempt the question to unlock the worked solution.</small></section><div id="spManualFields"><section><h2>1. Define your variables</h2><div class="grid target-grid"><label>Known variable <select id="sx"><option selected>Temperature (°C)</option><option>Pressure (MPa)</option><option>Specific volume (m³/kg)</option><option>Specific internal energy (kJ/kg)</option><option>Specific enthalpy (kJ/kg)</option><option>Specific entropy (kJ/(kg·K))</option><option>Pressure (kPa)</option></select></label><label>Target property <select id="sy"><option>Temperature (°C)</option><option>Pressure (MPa)</option><option>Specific volume (m³/kg)</option><option>Specific internal energy (kJ/kg)</option><option selected>Specific enthalpy (kJ/kg)</option><option>Specific entropy (kJ/(kg·K))</option><option>Pressure (kPa)</option></select></label></div></section>
+<section><h2>2. Enter your property data</h2><table><thead><tr><th id="sxLabel"></th><th id="syLabel"></th></tr></thead><tbody><tr><td><input id="sx0" aria-label="First known value" type="number" step="any" value="60"></td><td><input id="sy0" aria-label="First property value" type="number" step="any" value="301.50"></td></tr><tr><td><input id="sx1" aria-label="Second known value" type="number" step="any" value="70"></td><td><input id="sy1" aria-label="Second property value" type="number" step="any" value="311.10"></td></tr></tbody></table><label><span id="stLabel"></span><input id="st" type="number" step="any" value="64"></label><p><small>Use consistent units and neighbouring entries in the same phase region.</small></p><div class="example-actions"><button id="singleExample">Load example data</button></div><div class="reset-action"><button id="singleClear" class="clear-action">Clear numbers</button></div><p id="singleError" role="alert" style="color:#a32424"></p></section>
+</div><section id="spSolutionSection"><h2>3. Build the solution</h2><p id="singlePrompt"></p><svg id="singleDiagram" viewBox="-45 0 745 355" role="img" aria-label="Linear interpolation diagram"></svg>
+<div class="solution-nav"><button id="singleBack">Previous</button> <button id="singleNext" class="primary">Reveal next step</button> <button id="singleRestart">Hide solution</button></div>
+<div id="singleSolution" aria-live="polite"></div></section>
+<small>Calculations retain full numerical precision. Calculated values are rounded for display using property-specific decimal places.</small></div>
+<div id="inversePanel" hidden><p>Use known properties to determine an unknown row or column variable.</p><section><h2>1. Define your variables</h2><div class="grid variable-grid"><label>Row variable<select id="ir"><option selected>Temperature (°C)</option><option>Pressure (MPa)</option><option>Specific volume (m³/kg)</option><option>Specific internal energy (kJ/kg)</option><option>Specific enthalpy (kJ/kg)</option><option>Specific entropy (kJ/(kg·K))</option></select></label><label>Column variable<select id="ic"><option>Temperature (°C)</option><option selected>Pressure (MPa)</option><option>Specific volume (m³/kg)</option><option>Specific internal energy (kJ/kg)</option><option>Specific enthalpy (kJ/kg)</option><option>Specific entropy (kJ/(kg·K))</option></select></label><label>Tabulated property<select id="ip"><option>Temperature (°C)</option><option>Pressure (MPa)</option><option selected>Specific volume (m³/kg)</option><option>Specific internal energy (kJ/kg)</option><option>Specific enthalpy (kJ/kg)</option><option>Specific entropy (kJ/(kg·K))</option></select></label><label>Target variable<select id="it"><option value="column">Column variable</option><option value="row">Row variable</option></select></label></div></section><section><h2>2. Enter your property data</h2><p id="icLabel"></p><table><tr><th id="irLabel"></th><th><input id="ic0" type="number" step="any" value="0.01" aria-label="First column value"></th><th><input id="ic1" type="number" step="any" value="0.05" aria-label="Second column value"></th></tr><tr><td><input id="ir0" type="number" step="any" value="100" aria-label="ir0"></td><td><input id="iv00" type="number" step="any" value="17.196" aria-label="iv00"></td><td><input id="iv01" type="number" step="any" value="3.4187" aria-label="iv01"></td></tr><tr><td><input id="ir1" type="number" step="any" value="150" aria-label="ir1"></td><td><input id="iv10" type="number" step="any" value="19.513" aria-label="iv10"></td><td><input id="iv11" type="number" step="any" value="3.8897" aria-label="iv11"></td></tr></table><p id="ipLabel"></p><div class="grid target-grid"><label><span id="ikLabel"></span><input id="ik" type="number" step="any" value="140"></label><label><span id="izLabel"></span><input id="iz" type="number" step="any" value="13"></label></div><p><small>Use neighbouring entries in the same phase region. Default example: superheated water, Table A-6.</small></p><button id="iExample">Load example data</button> <button id="iClear">Clear numbers</button><p id="iError" role="alert" style="color:#a32424"></p></section><section><h2>3. Build the solution</h2><p id="iPrompt"></p><svg id="iDiagram" viewBox="0 0 700 330" role="img" aria-label="Inverse interpolation table diagram"></svg><div id="iSolution" aria-live="polite"></div><button id="iBack">Previous</button> <button id="iNext" class="primary">Reveal next step</button> <button id="iReset">Hide solution</button></section><small>Inverse practice problems are planned for a later version.</small></div>
+</main>
+
+<script>
+// SECTION 3: Calculations and interaction
+// Reusable linear interpolation equation.
+function interpolate(lower, upper, lowerProperty, upperProperty, target) {
+    return lowerProperty + (target - lower) / (upper - lower) * (upperProperty - lowerProperty);
+}
+// Input fields and initial R-134a example.
+const $ = id => document.getElementById(id);
+const numericInputIds = ['r0', 'r1', 'c0', 'c1', 'v00', 'v01', 'v10', 'v11', 'rt', 'ct'];
+const iSymbol=v=>v.startsWith('Temperature')?'T':v.startsWith('Pressure')?'P':v.startsWith('Specific volume')?'v':v.startsWith('Specific internal')?'u':v.startsWith('Specific enthalpy')?'h':'s';
+const exampleValues = [60, 70, .5, .6, 301.5, 299.98, 311.1, 309.73, 64, .53];
+let stage = 0;
+let practicePrecision=false;
+const decimalPlaces=(property,n)=>property.startsWith('Specific volume')?7:property.startsWith('Specific entropy')?5:property==='Pressure (MPa)'&&Math.abs(n)<0.1?4:property==='fraction'?5:2;
+const formatNumber=(n,property=$('hn').value,practice=false,extra=0)=>String(Number(n.toFixed(decimalPlaces(property,n)+extra)));
+const intermediate=(n,p=$('hn').value)=>formatNumber(n,p,false,1);
+const ratioBar=(x,y,X,Y,f,color,label,offset=12,visual=f)=>{const mx=x+(X-x)*visual,my=y+(Y-y)*visual,vertical=x===X;const line=(a,b,c,d,col)=>`<path d="M${a} ${b} L${c} ${d}" stroke="${col}" stroke-width="1.7" fill="none"/>`;const cap=(a,b,col)=>vertical?line(a-4,b,a+4,b,col):line(a,b-4,a,b+4,col);return line(x,y,X,Y,'#8795a5')+line(x,y,mx,my,color)+cap(x,y,color)+cap(mx,my,color)+cap(X,Y,'#8795a5')+`<text x="${vertical?x+offset:(x+mx)/2}" y="${vertical?y+25:y+offset}" text-anchor="${vertical?(offset<0?'end':'start'):'middle'}" font-size="11" fill="${color}">${label} ${f.toFixed(2)}</text>`;};
+const unitOf = v => v.slice(v.indexOf("(")+1,-1);
+const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Read inputs, validate bounds, and update the diagram and solution.
+// Keep the data-entry labels consistent with the variable definitions.
+function updateVariableLabels() {
+    const rowName = $('rn').value.trim() || 'Row variable';
+    const columnName = $('cn').value.trim() || 'Column variable';
+    const propertyName = $('hn').value.trim() || 'the target property';
+    $('rowLabel').textContent = rowName;
+    $('columnLabel').textContent = columnName;
+    $('propertyLabel').textContent = propertyName;
+    $('targetRowLabel').textContent = 'Target ' + rowName;
+    $('targetColumnLabel').textContent = 'Target ' + columnName;
+}
+
+function draw() {
+    updateVariableLabels();
+    const inputValues = numericInputIds.map(id => $(id).valueAsNumber), [lowerRow, upperRow, lowerColumn, upperColumn, topLeft, topRight, bottomLeft, bottomRight, targetRow, targetColumn] = inputValues;
+    const independent = $('independent').checked;
+    const rightLo = independent ? $('rr0').valueAsNumber : lowerRow, rightHi = independent ? $('rr1').valueAsNumber : upperRow;
+    // Reject missing values, identical axis entries and extrapolation; either ordering is valid.
+    let error = '';
+    if ([...inputValues,rightLo,rightHi].some(n => !Number.isFinite(n))) {
+        error = 'Enter all ten numerical values.';
+    } else if (upperRow === lowerRow || rightLo === rightHi || upperColumn === lowerColumn) {
+        error = 'The two tabulated values on each axis must be different. Either order is valid.';
+    } else if (targetRow < Math.min(lowerRow,upperRow) || targetRow > Math.max(lowerRow,upperRow) ||
+               targetRow < Math.min(rightLo,rightHi) || targetRow > Math.max(rightLo,rightHi) || targetColumn < Math.min(lowerColumn,upperColumn) || targetColumn > Math.max(lowerColumn,upperColumn)) {
+        error = 'Each target must lie between its two tabulated axis values, in either order.';
+    }
+    $('error').textContent = error;
+    $('next').disabled = !!error || stage === 3;
+    $('back').disabled = !!error || stage === 0;
+    $('restart').disabled = stage === 0;
+    if (error) {
+        $('diagram').innerHTML = '';
+        $('solution').innerHTML = '';
+        $('prompt').textContent = 'Complete valid data to begin.';
+        return;
+    }
+
+    // Calculate the two intermediate properties, then the final property.
+    const rowFraction = (targetRow - lowerRow) / (upperRow - lowerRow), columnFraction = (targetColumn - lowerColumn) / (upperColumn - lowerColumn);
+    const firstProperty = interpolate(lowerRow, upperRow, topLeft, bottomLeft, targetRow);
+    const secondRowFraction = (targetRow-rightLo)/(rightHi-rightLo);
+    const secondProperty = interpolate(rightLo, rightHi, topRight, bottomRight, targetRow);
+    const finalProperty = interpolate(lowerColumn, upperColumn, firstProperty, secondProperty, targetColumn);
+    // Use a schematic table with a dedicated missing row, so labels never
+    // overlap even when the target is very close to a tabulated value.
+    const y = 180;
+    // Reserve space between the intermediate cells for the target marker.
+    const markerX = 278 + 134 * columnFraction;
+    const blue = '#1765b0', orange = '#a65308', green = '#087650';
+    let svgMarkup = '';
+    const text = (x, y, value, color = '#243244', size = 16) =>
+        `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" fill="${color}">${escapeHtml(value)}</text>`;
+    const line = (x1, y1, x2, y2, color) =>
+        `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="3"/>`;
+    const cell = (cx, value, color, revealed) =>
+        `<rect x="${cx-58}" y="${y-19}" width="116" height="38" rx="6" fill="${revealed ? color : '#e8edf2'}"/>` +
+        text(cx, y+6, revealed ? intermediate(value) : '?', revealed ? 'white' : '#526174');
+
+    // Show the new row from the beginning, before revealing either answer.
+    svgMarkup += text(345, 20, $('cn').value);
+    svgMarkup += text(180, 48, $('c0').value) + text(510, 48, $('c1').value);
+    svgMarkup += `<g transform="translate(20 180) rotate(-90)">${text(0, 0, $('rn').value, '#243244', 14)}</g>`;
+    svgMarkup += text(78, 90, $('r0').value) + text(78, 276, $('r1').value); if(independent) svgMarkup += text(605,90,$('rr0').value)+text(605,276,$('rr1').value);
+    svgMarkup += `<rect x="42" y="151" width="570" height="58" rx="6" fill="#f0f3f7" stroke="#8795a5" stroke-dasharray="5 4"/>`;
+    // Draw target coordinates after the shaded row so they remain visible.
+    svgMarkup += text(78, 186, $('rt').value, green);
+    svgMarkup += text(markerX, 48, $('ct').value, green);
+    svgMarkup += `<line x1="${markerX}" y1="57" x2="${markerX}" y2="${y}" stroke="${green}" stroke-opacity="0.6" stroke-width="1.5" stroke-dasharray="5 5"/>`;
+    svgMarkup += `<rect x="305" y="130" width="80" height="19" fill="white"/>`;
+    svgMarkup += text(345, 145, 'New row', '#526174', 14);
+    if (stage < 3) {
+        svgMarkup += `<circle cx="${markerX}" cy="${y}" r="13" fill="#f0f3f7" stroke="${green}"/>`;
+        svgMarkup += text(markerX, y+6, '?', green, 18);
+    }
+    for (const [cx, cy, value] of [[180,85,$('v00').value],[510,85,$('v01').value],[180,270,$('v10').value],[510,270,$('v11').value]]) {
+        svgMarkup += text(cx, cy+5, value);
+    }
+    // Vertical arrows indicate the two independent interpolations.
+    for (const [cx, color, visible] of [[180,blue,stage>=1],[510,orange,stage>=2]]) {
+        if (visible) {
+            svgMarkup += line(cx, 100, cx, 158, color) + line(cx, 252, cx, 202, color);
+            svgMarkup += `<path d="M${cx-5} 150 L${cx} 158 L${cx+5} 150 M${cx-5} 210 L${cx} 202 L${cx+5} 210" fill="none" stroke="${color}" stroke-width="2"/>`;
+        }
+    }
+    svgMarkup += cell(180, firstProperty, blue, stage>=1);
+    svgMarkup += cell(510, secondProperty, orange, stage>=2);
+    if (stage >= 3) {
+        svgMarkup += line(238, y, 452, y, green);
+        // Keep the result label separate from the intermediate cells.
+        svgMarkup += `<circle cx="${markerX}" cy="${y}" r="6" fill="${green}"/>`;
+        svgMarkup += line(markerX, y+6, markerX, 222, green);
+        svgMarkup += `<rect x="${markerX-55}" y="222" width="110" height="30" rx="6" fill="${green}"/>`+text(markerX,243,formatNumber(finalProperty),"white",16);
+    }
+    if(stage>=1) svgMarkup+=ratioBar(112,100,112,252,rowFraction,blue,'',-7,(y-100)/152); if(stage>=2) svgMarkup+=ratioBar(580,100,580,252,secondRowFraction,orange,'',7,(y-100)/152); if(stage>=3) svgMarkup+=ratioBar(180,65,510,65,columnFraction,green,'',13,(markerX-180)/330);
+    svgMarkup += text(345, 320, $('hn').value, '#526174', 14);
+    svgMarkup += text(345, 345, 'Schematic table (not to scale)', '#526174', 12);
+    $('diagram').innerHTML = svgMarkup;
+    $('prompt').textContent = [
+        'Construct a new row at the target row value. First calculate its two missing property values, then interpolate across it.',
+        'Step 1: Construct the new row by interpolating down the first column.',
+        'Step 2: Interpolate down the second column. The new row is now complete.',
+        'Step 3: Interpolate across the new row to the target column.'
+    ][stage];
+    // Build the written solution beneath the diagram.
+    const raw=id=>$(id).value, signed=v=>String(v).startsWith('-')?'('+v+')':v;
+    const pu=unitOf($('hn').value),cu=unitOf($('cn').value), R=iSymbol($('rn').value), C=iSymbol($('cn').value), V=iSymbol($('hn').value);
+    const frac=(a,b)=>`<span style="display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle"><span style="border-bottom:1px solid;padding:0 .25em">${a}</span><span>${b}</span></span>`, eq=v=>`<div class="equation">${v}</div>`;
+    const step=(i,color,heading,S,lo,hi,target,v0,v1,f,result,last=false)=>{const fs=`f<sub>${S}${!last?','+i:''}</sub>`, out=last?V:V+'<sub>'+i+'</sub>';const lower=last?V+'₁':V+'<sub>1,'+i+'</sub>', upper=last?V+'₂':V+'<sub>2,'+i+'</sub>';const rel=Number(v0)===Number(v1)?'<p>The tabulated property is constant across this interval.</p>':`<div class="relation"><b>Interpolation relationship</b>${eq(frac(out+' − '+lower,upper+' − '+lower)+' = '+frac(S+' − '+S+'₁',S+'₂ − '+S+'₁'))}</div>`;return `<p class="${color}"><b>Step ${i}: ${heading}</b></p>${rel}<p><b>Calculate the interpolation fraction</b></p>`+eq(fs+' = '+frac(S+' − '+S+'₁',S+'₂ − '+S+'₁'))+eq(fs+' = '+frac(target+' − '+signed(lo),hi+' − '+signed(lo))+' ≈ <b class="'+color+'">'+formatNumber(f,'fraction')+'</b>')+`<p>The target is ${formatNumber(f*100,'percent')}% of the way between the two bounding values.</p><p><b>Apply the fraction to the property interval</b></p>`+eq(out+' = ('+upper+' − '+lower+') × '+fs+' + '+lower)+eq(out+' ≈ ('+v1+' − '+signed(v0)+') × <b class="'+color+'">'+formatNumber(f,'fraction')+'</b> + '+signed(v0))+`<h2 class="${color}">${out} ≈ ${last?formatNumber(result):intermediate(result)} ${pu}</h2>`;};
+    let solutionMarkup='';
+    if(stage>=1)solutionMarkup+=step(1,'blue','Interpolate at '+raw('c0')+' '+cu,R,raw('r0'),raw('r1'),raw('rt'),raw('v00'),raw('v10'),rowFraction,firstProperty);
+    if(stage>=2)solutionMarkup+=step(2,'orange','Interpolate at '+raw('c1')+' '+cu,R,raw(independent?'rr0':'r0'),raw(independent?'rr1':'r1'),raw('rt'),raw('v01'),raw('v11'),secondRowFraction,secondProperty);
+    if(stage>=3)solutionMarkup+=step(3,'green','Interpolate across the new row',C,raw('c0'),raw('c1'),raw('ct'),intermediate(firstProperty),intermediate(secondProperty),columnFraction,finalProperty,true)+'<p><small>Calculations use unrounded intermediate values.</small></p>';
+    if (stage === 3 && !independent) solutionMarkup += '<p><small>You could also construct a new column first, then interpolate down it. Both approaches give the same result.</small></p>';
+    $('solution').innerHTML = solutionMarkup;
+}
+// Event handlers: changing any input hides the previous solution.
+for (const el of document.querySelectorAll('.manual input, .manual select'))
+    el.addEventListener('input', () => { stage = 0; draw(); });
+$('next').onclick = () => { stage = Math.min(3, stage + 1);
+    draw();
+};
+$('back').onclick = () => { stage = Math.max(0, stage - 1);
+    draw();
+};
+$('restart').onclick = () => { stage = 0;
+    draw();
+};
+$('reset').onclick = () => { numericInputIds.forEach((id, i) => $(id).value = exampleValues[i]); $('rn').value = 'Temperature (°C)'; $('cn').value = 'Pressure (MPa)'; $('hn').value = 'Specific enthalpy (kJ/kg)';
+    stage = 0;
+    draw();
+};
+$('clear').onclick = () => { numericInputIds.forEach(id => $(id).value = '');
+    stage = 0;
+    draw();
+};
+draw();
+
+const propertyData = {"0.06":{"-20":["0.33608","220.60","240.76","1.0174"],"-10":["0.35048","227.55","248.58","1.0477"],"0":["0.36476","234.66","256.54","1.0774"],"10":["0.37893","241.92","264.66","1.1066"],"20":["0.39302","249.35","272.94","1.1353"],"30":["0.40705","256.95","281.37","1.1636"],"40":["0.42102","264.71","289.97","1.1915"],"50":["0.43495","272.64","298.74","1.2191"],"60":["0.44883","280.73","307.66","1.2463"],"70":["0.46269","288.99","316.75","1.2732"],"80":["0.47651","297.41","326.00","1.2997"],"90":["0.49032","306.00","335.42","1.3260"],"100":["0.50410","314.74","344.99","1.3520"]},"0.10":{"-20":["0.19841","219.66","239.50","0.9721"],"-10":["0.20743","226.75","247.49","1.0030"],"0":["0.21630","233.95","255.58","1.0332"],"10":["0.22506","241.30","263.81","1.0628"],"20":["0.23373","248.79","272.17","1.0918"],"30":["0.24233","256.44","280.68","1.1203"],"40":["0.25088","264.25","289.34","1.1484"],"50":["0.25937","272.22","298.16","1.1762"],"60":["0.26783","280.35","307.13","1.2035"],"70":["0.27626","288.64","316.26","1.2305"],"80":["0.28465","297.08","325.55","1.2572"],"90":["0.29303","305.69","334.99","1.2836"],"100":["0.30138","314.46","344.60","1.3096"]},"0.14":{"-10":["0.14605","225.91","246.36","0.9724"],"0":["0.15263","233.23","254.60","1.0031"],"10":["0.15908","240.66","262.93","1.0331"],"20":["0.16544","248.22","271.38","1.0624"],"30":["0.17172","255.93","279.97","1.0912"],"40":["0.17794","263.79","288.70","1.1195"],"50":["0.18412","271.79","297.57","1.1474"],"60":["0.19025","279.96","306.59","1.1749"],"70":["0.19635","288.28","315.77","1.2020"],"80":["0.20242","296.75","325.09","1.2288"],"90":["0.20847","305.38","334.57","1.2553"],"100":["0.21449","314.17","344.20","1.2814"]},"0.18":{"-10":["0.11189","225.02","245.16","0.9484"],"0":["0.11722","232.48","253.58","0.9798"],"10":["0.12240","240.00","262.04","1.0102"],"20":["0.12748","247.64","270.59","1.0399"],"30":["0.13248","255.41","279.25","1.0690"],"40":["0.13741","263.31","288.05","1.0975"],"50":["0.14230","271.36","296.98","1.1256"],"60":["0.14715","279.56","306.05","1.1532"],"70":["0.15196","287.91","315.27","1.1805"],"80":["0.15673","296.42","324.63","1.2074"],"90":["0.16149","305.07","334.14","1.2339"],"100":["0.16622","313.88","343.80","1.2602"]},"0.20":{"-10":["0.09991","224.55","244.54","0.9380"],"0":["0.10481","232.09","253.05","0.9698"],"10":["0.10955","239.67","261.58","1.0004"],"20":["0.11418","247.35","270.18","1.0303"],"30":["0.11874","255.14","278.89","1.0595"],"40":["0.12322","263.08","287.72","1.0882"],"50":["0.12766","271.15","296.68","1.1163"],"60":["0.13206","279.37","305.78","1.1441"],"70":["0.13641","287.73","315.01","1.1714"],"80":["0.14074","296.25","324.40","1.1983"],"90":["0.14504","304.92","333.93","1.2249"],"100":["0.14933","313.74","343.60","1.2512"]},"0.24":{"0":["0.08617","231.29","251.97","0.9519"],"10":["0.09026","238.98","260.65","0.9831"],"20":["0.09423","246.74","269.36","1.0134"],"30":["0.09812","254.61","278.16","1.0429"],"40":["0.10193","262.59","287.06","1.0718"],"50":["0.10570","270.71","296.08","1.1001"],"60":["0.10942","278.97","305.23","1.1280"],"70":["0.11310","287.36","314.51","1.1554"],"80":["0.11675","295.91","323.93","1.1825"],"90":["0.12038","304.60","333.49","1.2092"],"100":["0.12398","313.44","343.20","1.2356"]},"0.28":{"0":["0.07282","230.44","250.83","0.9362"],"10":["0.07646","238.27","259.68","0.9680"],"20":["0.07997","246.13","268.52","0.9987"],"30":["0.08338","254.06","277.41","1.0285"],"40":["0.08672","262.10","286.38","1.0576"],"50":["0.09000","270.27","295.47","1.0862"],"60":["0.09324","278.56","304.67","1.1142"],"70":["0.09644","286.99","314.00","1.1418"],"80":["0.09961","295.57","323.46","1.1690"],"90":["0.10275","304.29","333.06","1.1958"],"100":["0.10587","313.15","342.80","1.2222"],"110":["0.10897","322.16","352.68","1.2483"],"120":["0.11205","331.32","362.70","1.2742"],"130":["0.11512","340.63","372.87","1.2997"],"140":["0.11818","350.09","383.18","1.3250"]},"0.32":{"10":["0.06609","237.54","258.69","0.9544"],"20":["0.06925","245.50","267.66","0.9856"],"30":["0.07231","253.50","276.65","1.0157"],"40":["0.07530","261.60","285.70","1.0451"],"50":["0.07823","269.82","294.85","1.0739"],"60":["0.08111","278.15","304.11","1.1021"],"70":["0.08395","286.62","313.48","1.1298"],"80":["0.08675","295.22","322.98","1.1571"],"90":["0.08953","303.97","332.62","1.1840"],"100":["0.09229","312.86","342.39","1.2105"],"110":["0.09503","321.89","352.30","1.2367"],"120":["0.09775","331.07","362.35","1.2626"],"130":["0.10045","340.39","372.54","1.2882"],"140":["0.10314","349.86","382.87","1.3135"]},"0.40":{"10":["0.051506","235.97","256.58","0.9305"],"20":["0.054213","244.18","265.86","0.9628"],"30":["0.056796","252.36","275.07","0.9937"],"40":["0.059292","260.58","284.30","1.0236"],"50":["0.061724","268.90","293.59","1.0528"],"60":["0.064104","277.32","302.96","1.0814"],"70":["0.066443","285.86","312.44","1.1094"],"80":["0.068747","294.53","322.02","1.1369"],"90":["0.071023","303.32","331.73","1.1640"],"100":["0.073274","312.26","341.57","1.1907"],"110":["0.075504","321.33","351.53","1.2171"],"120":["0.077717","330.55","361.63","1.2431"],"130":["0.079913","339.90","371.87","1.2688"],"140":["0.082096","349.41","382.24","1.2942"]},"0.50":{"20":["0.042115","242.40","263.46","0.9383"],"30":["0.044338","250.84","273.01","0.9703"],"40":["0.046456","259.26","282.48","1.0011"],"50":["0.048499","267.72","291.96","1.0309"],"60":["0.050485","276.25","301.50","1.0599"],"70":["0.052427","284.89","311.10","1.0883"],"80":["0.054331","293.64","320.80","1.1162"],"90":["0.056205","302.51","330.61","1.1436"],"100":["0.058053","311.50","340.53","1.1705"],"110":["0.059880","320.63","350.57","1.1971"],"120":["0.061687","329.89","360.73","1.2233"],"130":["0.063479","339.29","371.03","1.2491"],"140":["0.065256","348.83","381.46","1.2747"],"150":["0.067021","358.51","392.02","1.2999"],"160":["0.068775","368.33","402.72","1.3249"]},"0.60":{"30":["0.035984","249.22","270.81","0.9499"],"40":["0.037865","257.86","280.58","0.9816"],"50":["0.039659","266.48","290.28","1.0121"],"60":["0.041389","275.15","299.98","1.0417"],"70":["0.043069","283.89","309.73","1.0705"],"80":["0.044710","292.73","319.55","1.0987"],"90":["0.046318","301.67","329.46","1.1264"],"100":["0.047900","310.73","339.47","1.1536"],"110":["0.049458","319.91","349.59","1.1803"],"120":["0.050997","329.23","359.82","1.2067"],"130":["0.052519","338.67","370.18","1.2327"],"140":["0.054027","348.25","380.66","1.2584"],"150":["0.055522","357.96","391.27","1.2838"],"160":["0.057006","367.81","402.01","1.3088"]},"0.70":{"30":["0.029966","247.48","268.45","0.9313"],"40":["0.031696","256.39","278.57","0.9641"],"50":["0.033322","265.20","288.53","0.9954"],"60":["0.034875","274.01","298.42","1.0256"],"70":["0.036373","282.87","308.33","1.0549"],"80":["0.037829","291.80","318.28","1.0835"],"90":["0.039250","300.82","328.29","1.1114"],"100":["0.040642","309.95","338.40","1.1389"],"110":["0.042010","319.19","348.60","1.1658"],"120":["0.043358","328.55","358.90","1.1924"],"130":["0.044688","338.04","369.32","1.2186"],"140":["0.046004","347.66","379.86","1.2444"],"150":["0.047306","357.41","390.52","1.2699"],"160":["0.048597","367.29","401.31","1.2951"]},"0.80":{"40":["0.027035","254.82","276.45","0.9480"],"50":["0.028547","263.86","286.69","0.9802"],"60":["0.029973","272.83","296.81","1.0110"],"70":["0.031340","281.81","306.88","1.0408"],"80":["0.032659","290.84","316.97","1.0698"],"90":["0.033941","299.95","327.10","1.0981"],"100":["0.035193","309.15","337.30","1.1258"],"110":["0.036420","318.45","347.59","1.1530"],"120":["0.037625","327.87","357.97","1.1798"],"130":["0.038813","337.40","368.45","1.2061"],"140":["0.039985","347.06","379.05","1.2321"],"150":["0.041143","356.85","389.76","1.2577"],"160":["0.042290","366.76","400.59","1.2830"],"170":["0.043427","376.81","411.55","1.3080"],"180":["0.044554","386.99","422.64","1.3327"]},"0.90":{"40":["0.023375","253.13","274.17","0.9327"],"50":["0.024809","262.44","284.77","0.9660"],"60":["0.026146","271.60","295.13","0.9976"],"70":["0.027413","280.72","305.39","1.0280"],"80":["0.028630","289.86","315.63","1.0574"],"90":["0.029806","299.06","325.89","1.0860"],"100":["0.030951","308.34","336.19","1.1140"],"110":["0.032068","317.70","346.56","1.1414"],"120":["0.033164","327.18","357.02","1.1684"],"130":["0.034241","336.76","367.58","1.1949"],"140":["0.035302","346.46","378.23","1.2210"],"150":["0.036349","356.28","389.00","1.2467"],"160":["0.037384","366.23","399.88","1.2721"],"170":["0.038408","376.31","410.88","1.2972"],"180":["0.039423","386.52","422.00","1.3221"]},"1.00":{"40":["0.020406","251.30","271.71","0.9179"],"50":["0.021796","260.94","282.74","0.9525"],"60":["0.023068","270.32","293.38","0.9850"],"70":["0.024261","279.59","303.85","1.0160"],"80":["0.025398","288.86","314.25","1.0458"],"90":["0.026492","298.15","324.64","1.0748"],"100":["0.027552","307.51","335.06","1.1031"],"110":["0.028584","316.94","345.53","1.1308"],"120":["0.029592","326.47","356.06","1.1580"],"130":["0.030581","336.11","366.69","1.1846"],"140":["0.031554","345.85","377.40","1.2109"],"150":["0.032512","355.71","388.22","1.2368"],"160":["0.033457","365.70","399.15","1.2623"],"170":["0.034392","375.81","410.20","1.2875"],"180":["0.035317","386.04","421.36","1.3124"]},"1.20":{"50":["0.017201","257.63","278.27","0.9267"],"60":["0.018404","267.56","289.64","0.9614"],"70":["0.019502","277.21","300.61","0.9938"],"80":["0.020529","286.75","311.39","1.0248"],"90":["0.021506","296.26","322.07","1.0546"],"100":["0.022442","305.80","332.73","1.0836"],"110":["0.023348","315.38","343.40","1.1118"],"120":["0.024228","325.03","354.11","1.1394"],"130":["0.025086","334.77","364.88","1.1664"],"140":["0.025927","344.61","375.72","1.1930"],"150":["0.026753","354.56","386.66","1.2192"],"160":["0.027566","364.61","397.69","1.2449"],"170":["0.028367","374.78","408.82","1.2703"],"180":["0.029158","385.08","420.07","1.2954"]},"1.40":{"60":["0.015005","264.46","285.47","0.9389"],"70":["0.016060","274.62","297.10","0.9733"],"80":["0.017023","284.51","308.34","1.0056"],"90":["0.017923","294.28","319.37","1.0364"],"100":["0.018778","304.01","330.30","1.0661"],"110":["0.019597","313.76","341.19","1.0949"],"120":["0.020388","323.55","352.09","1.1230"],"130":["0.021155","333.41","363.02","1.1504"],"140":["0.021904","343.34","374.01","1.1773"],"150":["0.022636","353.37","385.07","1.2038"],"160":["0.023355","363.51","396.20","1.2298"],"170":["0.024061","373.75","407.43","1.2554"],"180":["0.024757","384.10","418.76","1.2807"]},"1.60":{"60":["0.012372","260.89","280.69","0.9163"],"70":["0.013430","271.76","293.25","0.9535"],"80":["0.014362","282.09","305.07","0.9875"],"90":["0.015215","292.17","316.52","1.0194"],"100":["0.016014","302.14","327.76","1.0500"],"110":["0.016773","312.07","338.91","1.0795"],"120":["0.017500","322.02","350.02","1.1081"],"130":["0.018201","332.00","361.12","1.1360"],"140":["0.018882","342.05","372.26","1.1632"],"150":["0.019545","352.17","383.44","1.1900"],"160":["0.020194","362.38","394.69","1.2163"],"170":["0.020830","372.69","406.02","1.2421"],"180":["0.021456","383.11","417.44","1.2676"]}};
+const pressures = Object.keys(propertyData).sort((a,b)=>Number(a)-Number(b));
+const blocks = [];
+for(let i=0;i<pressures.length-1;i++){
+ const a=propertyData[pressures[i]], b=propertyData[pressures[i+1]];
+ for(const key of Object.keys(a)) {const t=Number(key); if(a[t+10]&&b[t]&&b[t+10]) blocks.push([i,t]);}
+}
+const properties=[['Specific volume','m³/kg',7],['Specific internal energy','kJ/kg',2],['Specific enthalpy','kJ/kg',2],['Specific entropy','kJ/(kg·K)',5]];
+let mode='manual', manualValues=null, current=null, attempted=false, previousKey='';
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function generate(){
+ const choice=$('propertyChoice').value;
+ let q,key;
+ do {
+ q=null;
+ const [i,t]=pick(blocks), a=pressures[i],b=pressures[i+1], k=choice==='random'?Math.floor(Math.random()*4):Number(choice);
+ const rt=t+1+Math.floor(Math.random()*9), scale=Number(a)<0.1?10000:100, lo=Math.round(Number(a)*scale), hi=Math.round(Number(b)*scale), ct=(lo+1+Math.floor(Math.random()*(hi-lo-1)))/scale;
+ const values=[propertyData[a][t][k],propertyData[b][t][k],propertyData[a][t+10][k],propertyData[b][t+10][k]];
+ const kind=$('practiceKind').value==='random'?pick(['property','column','row']):$('practiceKind').value;
+ const [w,x,y,z]=values.map(Number), L=interpolate(t,t+10,w,y,rt), H=interpolate(t,t+10,x,z,rt);
+ const result=interpolate(+a,+b,L,H,ct);
+ const known=Number(result.toFixed(properties[k][2]));
+ let inverse=null;
+ if(kind!=='property'){try{inverse=inverseCalc(t,t+10,+a,+b,w,x,y,z,kind==='row'?ct:rt,known,kind==='row');}catch(e){continue;}if(!(inverse.g>0&&inverse.g<1))continue;}
+ q={t,a,b,k,rt,ct,values,kind,known,result:inverse?inverse.result:result}; key=JSON.stringify(q);
+ }while(!q||key===previousKey);
+ previousKey=key; current=q;
+ const [name,unit,dp]=properties[q.k];
+ const kind=q.kind; targetSelect.value=kind;
+ q.dp=kind==='property'?dp:kind==='row'?2:Math.abs(q.result)<0.1?4:2;
+ const answerUnit=kind==='property'?unit:kind==='row'?'°C':'MPa';
+ $('rn').value='Temperature (°C)'; $('cn').value='Pressure (MPa)'; $('hn').value=name+' ('+unit+')';
+ const vals=[q.t,q.t+10,q.a,q.b,...q.values,kind==='row'?q.ct:q.rt,kind==='property'?q.ct:q.known]; numericInputIds.forEach((id,i)=>$(id).value=vals[i]);
+ $('question').textContent=`Determine the ${name.toLowerCase()} of superheated R-134a at ${q.rt}°C and ${formatNumber(q.ct,"Pressure (MPa)")} MPa.`;
+ if(kind!=='property') $('question').textContent=`Determine the ${kind==='row'?'temperature':'pressure'} of superheated R-134a at ${kind==='row'?q.ct+' MPa':q.rt+' °C'} and a ${name.toLowerCase()} of ${q.known} ${unit}.`;
+ $('hintText').textContent=kind==='row'?'Construct a new column at the known pressure by interpolating across each temperature row. Then use the known tabulated property to find temperature.':kind==='column'?'Construct a new row at the known temperature by interpolating down each pressure column. Then use the known tabulated property to find pressure.':'Construct a new row at the target temperature by interpolating down each pressure column. Then interpolate across the new row.';
+ $('practiceTable').innerHTML=`<caption>${name} (${unit})</caption><tr><th rowspan="2">Temperature (°C)</th><th colspan="2">Pressure (MPa)</th></tr><tr><th>${q.a}</th><th>${q.b}</th></tr><tr><th>${q.t}</th><td>${q.values[0]}</td><td>${q.values[1]}</td></tr><tr><th>${q.t+10}</th><td>${q.values[2]}</td><td>${q.values[3]}</td></tr>`;
+ $('answerLabel').textContent='Your answer ('+answerUnit+')'; $('precision').textContent=`Give your answer to ${q.dp} decimal places. Keep intermediate calculations unrounded.`;
+ $('answer').value=''; $('feedback').textContent=''; $('hintText').hidden=true; $('hintButton').textContent='Give me a hint'; attempted=false; $('showWorked').disabled=true; $('showWorked').textContent='Visualise solution'; $('worked').hidden=true; stage=0; draw();
+}
+function setMode(next){
+ if(next===mode)return;
+ if(next==='practice') {manualValues={values:[...numericInputIds,'rn','cn','hn','doubleTarget'].map(id=>$(id).value),stage,independent:$('independent').checked,right:[$('rr0').value,$('rr1').value]}; $('independent').checked=false; mode=next; generate();}
+ else {mode=next; [...numericInputIds,'rn','cn','hn','doubleTarget'].forEach((id,i)=>$(id).value=manualValues.values[i]); $('independent').checked=manualValues.independent; $('rr0').value=manualValues.right[0]; $('rr1').value=manualValues.right[1]; stage=manualValues.stage; $('worked').hidden=false; draw();}
+ document.querySelectorAll('.manual').forEach(el=>el.hidden=mode==='practice'); $('practice').hidden=$('attempt').hidden=mode!=='practice';
+ for(const [id,active] of [['manualMode',mode==='manual'],['practiceMode',mode==='practice']]){$(id).classList.toggle('primary',active);$(id).setAttribute('aria-pressed',String(active));}
+}
+$('manualMode').onclick=()=>setMode('manual'); $('practiceMode').onclick=()=>setMode('practice'); $('generate').onclick=generate;
+$('check').onclick=()=>{const n=$('answer').valueAsNumber;if(!Number.isFinite(n)){ $('feedback').textContent='Enter a numerical answer first.';return;} attempted=true; $('showWorked').disabled=false; const ok=Math.abs(n-current.result)<=10**(-current.dp)+1e-12; $('feedback').textContent=ok?'Correct! Your answer is within the accepted rounding tolerance.':'Not quite. Check your calculations and try again.'; $('feedback').className=ok?'green':'';};
+$('answer').oninput=()=>{$('feedback').textContent='';};
+$('hintButton').onclick=()=>{ $('hintText').hidden=!$('hintText').hidden; $('hintButton').textContent=$('hintText').hidden?'Give me a hint':'Hide hint';};
+$('showWorked').onclick=()=>{if(!attempted)return; $('worked').hidden=!$('worked').hidden; $('showWorked').textContent=$('worked').hidden?'Visualise solution':'Hide worked solution'; if(!$('worked').hidden){stage=0;draw();}};
+$('answer').addEventListener('keydown',e=>{if(e.key==='Enter')$('check').click();});
+
+
+// V8 navigation and standardised variable selection.
+function variableKey(v){return v.startsWith('Pressure')?'Pressure':v;}
+function syncChoices(ids){for(const id of ids){const el=$(id);const others=ids.filter(x=>x!==id).map(x=>variableKey($(x).value));for(const opt of el.options)opt.disabled=others.includes(variableKey(opt.value));}}
+const originalDraw=draw;
+draw=function(){syncChoices(['rn','cn','hn']);originalDraw();};
+draw();
+for(const tab of ['Intro','Single','Double']) $('tab'+tab).onclick=()=>{for(const name of ['Intro','Single','Double']){const active=name===tab;$(name.toLowerCase()+'Panel').hidden=!active;$('tab'+name).classList.toggle('primary',active);$('tab'+name).setAttribute('aria-pressed',String(active));}};
+let singleStage=0;
+let spActiveSymbol="";
+const singleIds=['sx0','sx1','sy0','sy1','st'];
+function drawSingle(){
+ syncChoices(['sx','sy']);const x=$('sx').value,y=$('sy').value;
+ $('sxLabel').textContent=x;$('syLabel').textContent=y;$('stLabel').textContent='Target '+x;
+ const [a,b,c,d,t]=singleIds.map(id=>$(id).valueAsNumber);
+ const err=![a,b,c,d,t].every(Number.isFinite)?'Enter all five numerical values.':b===a?'The two tabulated values of the known variable must be different. Either order is valid.':t<Math.min(a,b)||t>Math.max(a,b)?'The target must lie between the two tabulated values, in either order.':'';
+ $('singleError').textContent=err;$('singleNext').disabled=!!err||singleStage===2;$('singleBack').disabled=!!err||singleStage===0;$('singleRestart').disabled=singleStage===0;
+ if(err){$('singleDiagram').innerHTML='';$('singleSolution').innerHTML='';$('singlePrompt').textContent='Complete valid data to begin.';return;}
+ const f=(t-a)/(b-a), result=interpolate(a,b,c,d,t), F=n=>formatNumber(n,y,false), fractionFmt=n=>formatNumber(n,"fraction",false), percentFmt=n=>formatNumber(n,"percent",false);
+ const symbol=v=>v.startsWith('Temperature')?'T':v.startsWith('Pressure')?'P':v.startsWith('Specific volume')?'v':v.startsWith('Specific internal')?'u':v.startsWith('Specific enthalpy')?'h':'s';
+ const X=symbol(x),Y=spActiveSymbol || symbol(y), raw=singleIds.map(id=>escapeHtml($(id).value)), [A,B,C,D,T]=raw;
+ const signed=v=>v.startsWith('-')?'('+v+')':v;
+ const propParts=v=>v.split('_');
+ const htmlProp=(v,i)=>{const [base,phase]=propParts(v);return base+(phase||i?`<sub>${phase||''}${phase&&i?',':''}${i||''}</sub>`:'');};
+ const svgProp=v=>escapeHtml(v).replace(/([A-Za-z])_(sat|f|g)([₁₂])?/g,(_,base,phase,i)=>`${base}<tspan baseline-shift="sub" font-size="70%">${phase}${i?','+(i==='₁'?'1':'2'):''}</tspan>`);
+ const unit=y.slice(y.indexOf('(')+1,-1), fraction=fractionFmt(f), approx=Number(fraction)!==f?'≈':'=';
+ const tx=180+350*f, ya=c>d?75:c===d?145:215,yb=c>d?215:c===d?145:75,ty=ya+(yb-ya)*f;
+ const text=(x,y,v,color='#243244',size=15,anchor='middle')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${color}" font-size="${size}">${svgProp(v)}</text>`;
+ const line=(x1,y1,x2,y2,color,dash='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="2" stroke-dasharray="${dash}"/>`;
+ const green='#087650',blue='#1765b0',grey='#8795a5';
+ let svg=line(145,255,600,255,grey)+line(145,255,145,42,grey)+line(180,ya,530,yb,'#243244');
+ for(const [px,py] of [[180,ya],[530,yb]])svg+=line(145,py,px,py,grey,'4 4')+line(px,py,px,255,grey,'4 4')+`<circle cx="${px}" cy="${py}" r="5" fill="#243244"/>`;
+ svg+=text(180,273,X+'₁ = '+A)+text(530,273,X+'₂ = '+B)+text(365,345,x+' ('+X+')')+`<text transform="translate(-23 148) rotate(-90)" text-anchor="middle" fill="#243244" font-size="15">${svgProp(y+' ('+Y+')')}</text>`;
+ svg+=text(137,ya+5,Y+'₁ = '+C,'#243244',14,'end');
+ if(c!==d)svg+=text(137,yb+5,Y+'₂ = '+D,'#243244',14,'end');else svg+=text(137,ya+22,Y+'₂ = '+D,'#243244',14,'end');
+ svg+=line(tx,255,tx,ty,green,'5 4')+line(145,ty,tx,ty,green,'5 4')+`<circle cx="${tx}" cy="${ty}" r="6" fill="${green}"/>`;
+ svg+=text(tx,293,X+' = '+T,green,14);
+ const close=Math.abs(ty-ya)<20||Math.abs(ty-yb)<20;
+ svg+=text(close?Math.min(580,Math.max(180,tx)):137,close?ty-16:ty+5,Y+' = '+(singleStage===2?F(result):'?'),green,15,close?'middle':'end');
+ if(singleStage>=1){svg+=line(180,305,530,305,grey)+line(180,305,tx,305,blue)+line(180,299,180,311,blue)+line(tx,299,tx,311,blue)+line(530,299,530,311,grey)+text(355,326,f.toFixed(2)+' of the interval',blue,14);}
+ if(singleStage>=2&&c!==d){svg+=line(575,ya,575,yb,grey)+line(575,ya,575,ty,blue)+line(569,ya,581,ya,blue)+line(569,ty,581,ty,blue)+line(569,yb,581,yb,grey)+text(590,(ya+ty)/2+4,f.toFixed(2),blue,12,'start');}
+ $('singleDiagram').innerHTML=svg;
+ $('singlePrompt').textContent=['Locate the target known value between the two table entries.','Calculate the fraction of the interval occupied by the target.','Multiply the property difference by the fraction, then add the starting property value.'][singleStage];
+ const sub=htmlProp, H=htmlProp(Y), frac=(n,d)=>`<span class="frac"><span>${n}</span><span>${d}</span></span>`, eq=v=>`<div class="equation">${v}</div>`;
+ const rel=`<div class="relation"><b>Interpolation relationship</b>${eq(frac(H+' − '+sub(Y,1),sub(Y,2)+' − '+sub(Y,1))+' = '+frac(X+' − '+sub(X,1),sub(X,2)+' − '+sub(X,1)))}</div>`;
+ $('singleSolution').innerHTML=(c===d?'':rel)+(c===d?'<p>Both tabulated property values are equal, so the interpolated property is constant. The normalised property ratio is undefined in this special case.</p>':'')+(singleStage>=1?`<p class="blue"><b>Step 1: Calculate the interpolation fraction</b></p>${eq('f = '+frac(X+' − '+sub(X,1),sub(X,2)+' − '+sub(X,1)))}${eq('f = '+frac(T+' − '+signed(A),B+' − '+signed(A))+' '+approx+' <b class="fraction-value">'+fraction+'</b>')}<p>The target ${x.split(' (')[0].toLowerCase()} is ${percentFmt(f*100)}% of the way between the two tabulated values.</p>`:'')+(singleStage>=2?`<p class="green"><b>Step 2: Calculate the change in the property and add it to the starting value</b></p>${eq(H+' = ('+sub(Y,2)+' − '+sub(Y,1)+') × <span class="fraction-value">f</span> + '+sub(Y,1))}${eq(H+' '+approx+' ('+D+' − '+signed(C)+') × <span class="fraction-value">'+fraction+'</span> + '+signed(C))}${eq(H+' = '+intermediate((d-c)*f,y)+' + '+signed(C))}<h2 class="green">${H} = ${F(result)} ${escapeHtml(unit)}</h2><p>${c===d?'The property remains constant.':'Multiply the full property difference by the fraction to obtain the change, then add it to the starting value.'}${approx==='≈'?' The final result uses the unrounded fraction.':''}</p>`:'');
+
+}
+for(const id of [...singleIds,'sx','sy'])$(id).addEventListener('input',()=>{singleStage=0;drawSingle();});
+$('singleNext').onclick=()=>{singleStage=Math.min(2,singleStage+1);drawSingle();};$('singleBack').onclick=()=>{singleStage=Math.max(0,singleStage-1);drawSingle();};$('singleRestart').onclick=()=>{singleStage=0;drawSingle();};
+$('singleClear').onclick=()=>{singleIds.forEach(id=>$(id).value='');singleStage=0;drawSingle();};
+$('singleExample').onclick=()=>{$('sx').value='Temperature (°C)';$('sy').value='Specific enthalpy (kJ/kg)';singleIds.forEach((id,i)=>$(id).value=["60","70","301.50","311.10","64"][i]);singleStage=0;drawSingle();};
+drawSingle();
+
+let iStage=0;
+const iIds=['ir0','ir1','ic0','ic1','iv00','iv01','iv10','iv11','ik','iz'];
+const iFmt=formatNumber;
+function inverseCalc(a,b,c,d,w,x,y,z,k,q,row){
+ const [lo,hi,ul,uh]=row?[c,d,a,b]:[a,b,c,d];
+ if(b===a||d===c)throw Error('The two tabulated values on each axis must be different. Either order is valid.');
+ if(k<Math.min(lo,hi)||k>Math.max(lo,hi))throw Error('Known axis value must lie within the table bounds.');
+ const f=(k-lo)/(hi-lo), L=row?w+f*(x-w):w+f*(y-w), H=row?y+f*(z-y):x+f*(z-x);
+ if(L===H)throw Error('No unique inverse solution: the two interpolated property values are equal.');
+ if(q<Math.min(L,H)||q>Math.max(L,H))throw Error('Known property lies outside the interpolated property bounds.');
+ const g=(q-L)/(H-L);return {lo,hi,ul,uh,f,L,H,g,result:ul+g*(uh-ul),single:f===0||f===1};
+}
+function drawInverse(){
+ syncChoices(['ir','ic','ip']);const r=$('ir').value,c=$('ic').value,p=$('ip').value,row=$('it').value==='row', K=iSymbol(row?c:r), U=iSymbol(row?r:c), V=iSymbol(p), R=iSymbol(r), C=iSymbol(c);
+ $('it').options[0].textContent=c;$('it').options[1].textContent=r;$('irLabel').textContent=r;$('icLabel').textContent=c;$('ipLabel').textContent='Table entries: '+p;$('ikLabel').textContent='Known '+(row?c:r);$('izLabel').textContent='Known '+p;
+ const n=iIds.map(id=>$(id).valueAsNumber);let o,err='';try{if(!n.every(Number.isFinite))throw Error('Enter all table and known values.');o=inverseCalc(...n,row);}catch(e){err=e.message;}
+ $('iError').textContent=err;$('iBack').disabled=!!err||iStage===0;$('iReset').disabled=iStage===0;$('iNext').disabled=!!err||iStage>=(o?.single?1:3);
+ if(err){$('iDiagram').innerHTML='';$('iSolution').innerHTML='';$('iPrompt').textContent='Complete valid data to begin.';return;}
+ const [a,b,cc,d,w,x,y,z,k,q]=n,F=n=>intermediate(n,p), axisFmt=n=>iFmt(n,row?r:c,false), fractionFmt=n=>iFmt(n,"fraction",false), final=iStage===(o.single?1:3), first=o.single||iStage>=1,second=o.single||iStage>=2;
+ $('iPrompt').textContent=o.single?'The known axis value matches a table entry. Only one inverse interpolation is needed.':'Interpolate at each bounding '+U+' value, then work backwards from the known '+V+' to find '+U+'.';
+ const blue='#1765b0',orange='#a65308',green='#087650',grey='#8795a5';
+ const tx=(x,y,t,color='#243244',size=15)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${color}" font-size="${size}">${t}</text>`;
+ const line=(x,y,X,Y,col,dash='')=>`<path d="M${x} ${y} L${X} ${Y}" stroke="${col}" stroke-width="3" ${dash?'stroke-dasharray="5 4"':''} fill="none"/>`;
+ const X0=180,X1=510,X=345,Y0=85,Y1=270,Y=180;
+ const mx=286+118*o.g,my=124+107*o.g;
+ const answerBox=(x,y,v,w=82)=>`<rect x="${x-w/2}" y="${y-15}" width="${w}" height="30" rx="6" fill="${green}"/>`+tx(x,y+5,v,"white",16);
+ const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="6" fill="${green}"/>`;
+ const box=(x,y,v,col,visible=true,w=116)=>`<rect x="${x-w/2}" y="${y-19}" width="${w}" height="38" rx="6" fill="${visible?col:'#e8edf2'}" fill-opacity="${visible&&col===green?.13:1}"/>`+tx(x,y+5,visible?v:'?',visible?(col===green?green:'white'):'#526174',16);
+ const arrow=(x,y,X,Y,col)=>{const a=Math.atan2(Y-y,X-x);return line(x,y,X,Y,col)+line(X,Y,X-8*Math.cos(a-.55),Y-8*Math.sin(a-.55),col)+line(X,Y,X-8*Math.cos(a+.55),Y-8*Math.sin(a+.55),col);};
+ let svg=tx(345,20,c)+`<g transform="translate(20 180) rotate(-90)">${tx(0,0,r)}</g>`;
+ svg+=row?`<rect x="280" y="62" width="130" height="232" rx="6" fill="#f0f3f7" stroke="${grey}" stroke-dasharray="5 4"/>`:`<rect x="42" y="151" width="570" height="58" rx="6" fill="#f0f3f7" stroke="${grey}" stroke-dasharray="5 4"/>`;
+ svg+=tx(X0,48,$('ic0').value)+tx(X1,48,$('ic1').value)+tx(78,Y0+5,$('ir0').value)+tx(78,Y1+5,$('ir1').value);
+ for(const [xx,yy,id] of [[X0,Y0,"iv00"],[X1,Y0,"iv01"],[X0,Y1,"iv10"],[X1,Y1,"iv11"]])svg+=tx(xx,yy+5,$(id).value);
+ if(row){svg+=tx(X,48,$('ik').value,green)+(final?'':`<circle cx="78" cy="${Y}" r="13" fill="white" stroke="${green}"/>`+tx(78,Y+5,'?',green))+(final?'':line(100,Y,X-48,Y,green,true))+tx(X,323,'New column',grey,13);
+ if(first&&!o.single)svg+=arrow(238,Y0,280,Y0,blue)+arrow(452,Y0,410,Y0,blue);if(second&&!o.single)svg+=arrow(238,Y1,280,Y1,orange)+arrow(452,Y1,410,Y1,orange);
+ svg+=box(X,Y0,F(o.L),blue,first)+box(X,Y1,F(o.H),orange,second)+(final?'':box(X,Y,$('iz').value,green,true,94));
+ if(final)svg+=line(X,Y0+19,X,my-19,green)+line(X,my+19,X,Y1-19,green)+line(78,Y0+16,78,Y1-16,green)+line(78,my,98,my,green)+line(184,my,X-47,my,green,true)+dot(78,my)+answerBox(141,my,axisFmt(o.result),86)+box(X,my,$('iz').value,green,true,94);
+ }else{svg+=tx(78,Y+5,$('ik').value,green)+(final?'':`<circle cx="${X}" cy="43" r="13" fill="white" stroke="${green}"/>`+tx(X,48,'?',green))+(final?'':line(X,58,X,Y-20,green,true))+tx(final?445:X,145,'New row',grey,13);
+ if(first&&!o.single)svg+=arrow(X0,Y0+15,X0,Y-22,blue)+arrow(X0,Y1-15,X0,Y+22,blue);if(second&&!o.single)svg+=arrow(X1,Y0+15,X1,Y-22,orange)+arrow(X1,Y1-15,X1,Y+22,orange);
+ svg+=box(X0,Y,F(o.L),blue,first)+box(X1,Y,F(o.H),orange,second)+(final?'':box(X,Y,$('iz').value,green,true,94));
+ if(final)svg+=line(X0+58,Y,mx-47,Y,green)+line(mx+47,Y,X1-58,Y,green)+ratioBar(X0+35,43,X1-35,43,o.g,green,'',-9,(mx-X0-35)/(X1-X0-70))+line(mx,43,mx,58,green)+line(mx,88,mx,Y-19,green,true)+dot(mx,43)+answerBox(mx,73,axisFmt(o.result))+box(mx,Y,$('iz').value,green,true,94);
+ }
+ if(!o.single&&first)svg+=row?ratioBar(X0,64,X1,64,o.f,blue,'',-7,0.5):ratioBar(112,Y0+15,112,Y1-15,o.f,blue,'',-7,(Y-Y0-15)/(Y1-Y0-30)); if(!o.single&&second)svg+=row?ratioBar(X0,300,X1,300,o.f,orange,'',-7,0.5):ratioBar(580,Y0+15,580,Y1-15,o.f,orange,'',7,(Y-Y0-15)/(Y1-Y0-30)); if(final)svg+=row?ratioBar(45,Y0,45,Y1,o.g,green,'',-7,(my-Y0)/(Y1-Y0)):'';
+ svg+=tx(345,340,p,grey,14)+tx(345,362,'Schematic table (not to scale)',grey,12);
+ $('iDiagram').innerHTML=svg;
+ const frac=(a,b)=>`<span style="display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle"><span style="border-bottom:1px solid;padding:0 .25em">${a}</span><span>${b}</span></span>`;
+ const eq=t=>`<p style="text-align:center;font-size:1.1em">${t}</p>`;
+ const pair=row?[[w,x],[y,z]]:[[w,y],[x,z]];
+ const rawPair=(row?[["iv00","iv01"],["iv10","iv11"]]:[["iv00","iv10"],["iv01","iv11"]]).map(a=>a.map(id=>$(id).value));
+ const signed=v=>String(v).startsWith('-')?'('+v+')':v;
+ const rawLo=$(row?'ic0':'ir0').value,rawHi=$(row?'ic1':'ir1').value, rawUL=$(row?'ir0':'ic0').value,rawUH=$(row?'ir1':'ic1').value;
+ const pu=unitOf(p),uu=unitOf(row?r:c);
+ const forward=(i,col)=>`<p style="color:${col}"><b>Step ${i+1}: Find ${V} at ${U} = ${i?rawUH:rawUL} ${uu}</b></p>`+(pair[i][0]===pair[i][1]?'<p>The tabulated property is constant across this interval.</p>':`<div class="relation"><b>Interpolation relationship</b>${eq(frac(V+'<sub>'+ (i+1)+'</sub> − '+V+'<sub>1,'+(i+1)+'</sub>',V+'<sub>2,'+(i+1)+'</sub> − '+V+'<sub>1,'+(i+1)+'</sub>')+' = '+frac(K+' − '+K+'₁',K+'₂ − '+K+'₁'))}</div>`)+`<p><b>Calculate the interpolation fraction</b></p>`+eq('f<sub>'+(i+1)+'</sub> = '+frac(K+' − '+K+'₁',K+'₂ − '+K+'₁')+' = '+frac($('ik').value+' − '+signed(rawLo),rawHi+' − '+signed(rawLo))+' ≈ <b style="color:'+col+'">'+fractionFmt(o.f)+'</b>')+`<p>The known value is ${formatNumber(o.f*100,'percent')}% of the way through the interval.</p><p><b>Apply the fraction to the property interval</b></p>`+eq(V+(i?'₂':'₁')+' = ('+rawPair[i][1]+' − '+signed(rawPair[i][0])+') × f<sub>'+(i+1)+'</sub> + '+signed(rawPair[i][0])+' ≈ '+F(i?o.H:o.L)+' '+pu);
+ let out=o.single?`<p>Read the two property values directly: ${V}₁ = ${F(o.L)} ${pu}, ${V}₂ = ${F(o.H)} ${pu}.</p>`:'';
+ if(!o.single&&first)out+=forward(0,blue);if(!o.single&&second)out+=forward(1,orange);
+ if(final)out+=`<p class="green"><b>Step ${o.single?1:3}: Calculate ${U}</b></p><div class="relation"><b>Interpolation relationship</b>`+eq(frac(U+' − '+U+'₁',U+'₂ − '+U+'₁')+' = '+frac(V+' − '+V+'₁',V+'₂ − '+V+'₁'))+'</div><p><b>Calculate the fraction of the known property interval</b></p>'+eq('f = '+frac($('iz').value+' − '+signed(F(o.L)),F(o.H)+' − '+signed(F(o.L)))+' ≈ <b style="color:'+green+'">'+fractionFmt(o.g)+'</b>')+`<p>Apply the same ${formatNumber(o.g*100,'percent')}% fraction to the ${U} interval.</p>`+eq(U+' = ('+U+'₂ − '+U+'₁) × f + '+U+'₁')+eq(U+' = ('+rawUH+' − '+signed(rawUL)+') × f + '+signed(rawUL))+`<h2 class="green">${U} ≈ ${axisFmt(o.result)} ${uu}</h2><p>Calculations use unrounded intermediate values.</p>`;
+ $('iSolution').innerHTML=out;
+}
+for(const id of [...iIds,'ir','ic','ip','it'])$(id).addEventListener('input',()=>{iStage=0;drawInverse();});
+$('iNext').onclick=()=>{iStage++;drawInverse();};$('iBack').onclick=()=>{iStage=Math.max(0,iStage-1);drawInverse();};$('iReset').onclick=()=>{iStage=0;drawInverse();};$('iClear').onclick=()=>{iIds.forEach(id=>$(id).value='');iStage=0;drawInverse();};
+$('iExample').onclick=()=>{for(const [id,value] of Object.entries({"ir0": "100", "ir1": "150", "ic0": "0.01", "ic1": "0.05", "iv00": "17.196", "iv01": "3.4187", "iv10": "19.513", "iv11": "3.8897", "ik": "140", "iz": "13"}))$(id).value=value; $('ir').value='Temperature (°C)';$('ic').value='Pressure (MPa)';$('ip').value='Specific volume (m³/kg)';$('it').value='column';iStage=0;drawInverse();};drawInverse();
+
+
+// V10: shared double entry form and solution controls.
+const targetSelect=$('doubleTarget');
+const forwardDraw=draw;
+const separateIds=['c0','c1','r0','r1','rr0','rr1','v00','v01','v10','v11'];
+const originalSlots=Object.fromEntries(separateIds.map(id=>{const el=$(id),marker=document.createComment(id);el.before(marker);return [id,marker];}));
+function layoutBounds(t){
+ const active=t==='property'&&$('independent').checked;
+ $('independentOption').hidden=t!=='property';
+ $('sharedBoundsTable').hidden=active;$('separateBoundsTable').hidden=!active;
+ for(const id of separateIds){const el=$(id),dest=active?$('slot-'+id):originalSlots[id].parentNode;if(el.parentNode!==dest){if(active)dest.append(el);else originalSlots[id].after(el);}}
+ for(let i=0;i<2;i++){ $('sepCol'+i).textContent='Bounding '+$('cn').value+' '+(i+1);$('sepRow'+i).textContent=$('rn').value;$('sepProp'+i).textContent=$('hn').value; }
+ if(active){for(const [id,variable] of [['c0','cn'],['c1','cn'],['r0','rn'],['r1','rn'],['rr0','rn'],['rr1','rn'],['v00','hn'],['v01','hn'],['v10','hn'],['v11','hn']])$(id).setAttribute('aria-label',$(variable).value+' — '+id);}
+}
+
+function targetLabels(){for(const [i,id] of ['hn','cn','rn'].entries())targetSelect.options[i].textContent=$(id).value;}
+draw=function(){practicePrecision=mode==='practice';targetLabels();const t=targetSelect.value;
+ syncChoices(['rn','cn','hn']);
+ $('independent').disabled=t!=='property'; if(t!=='property')$('independent').checked=false;
+ for(const id of ['rightBound0','rightBound1'])$(id).hidden=true; layoutBounds(t);
+ if(t==='property'){forwardDraw();return;}
+ syncChoices(['rn','cn','hn']);updateVariableLabels();const row=t==='row';
+ $('targetRowLabel').textContent='Known '+$(row?'cn':'rn').value;$('targetColumnLabel').textContent='Known '+$('hn').value;
+ for(const [id,src] of [['ir','rn'],['ic','cn'],['ip','hn']])$(id).value=$(src).value;
+ $('it').value=t; iIds.forEach((id,i)=>$(id).value=$(numericInputIds[i]).value);iStage=stage;drawInverse();
+ for(const [a,b] of [['error','iError'],['prompt','iPrompt'],['diagram','iDiagram'],['solution','iSolution']])$(a).innerHTML=$(b).innerHTML;
+ $('next').disabled=$('iNext').disabled;$('back').disabled=$('iBack').disabled;$('restart').disabled=$('iReset').disabled;
+};
+targetSelect.addEventListener('input',()=>{stage=0;$('rt').value='';$('ct').value='';draw();});
+const resetForward=$('reset').onclick;$('reset').onclick=()=>{targetSelect.value='property';resetForward();};
+$('waterExample').onclick=()=>{targetSelect.value='column';$('rn').value='Temperature (°C)';$('cn').value='Pressure (MPa)';$('hn').value='Specific entropy (kJ/(kg·K))';numericInputIds.forEach((id,i)=>$(id).value=['50', '60', '0.80', '0.90', '0.9802', '0.9660', '1.0110', '0.9976', '54', '0.9840'][i]);stage=0;draw();};
+$('temperatureExample').onclick=()=>{targetSelect.value='row';$('rn').value='Temperature (°C)';$('cn').value='Pressure (MPa)';$('hn').value='Specific volume (m³/kg)';numericInputIds.forEach((id,i)=>$(id).value=['100','150','0.01','0.05','17.196','3.4187','19.513','3.8897','0.03','11'][i]);stage=0;draw();};
+const desc=$('exampleDescription');
+const descriptions={forward:'<p><b>Forward interpolation</b> — Given temperature and pressure, calculate a tabulated property. First interpolate between the temperature entries at each pressure to construct a new row. Then interpolate across this row at the known pressure to determine the unknown property.</p>',reverse:'<p><b>Inverse interpolation</b> — Given a tabulated property and either temperature or pressure, calculate the unknown pressure or temperature. First construct a new row or column at the known temperature or pressure. Then use the known tabulated property to determine the corresponding pressure or temperature.</p>'};
+for(const [id,type] of [['reset','forward'],['waterExample','reverse'],['temperatureExample','reverse']]){const old=$(id).onclick;$(id).onclick=()=>{old();desc.innerHTML=descriptions[type]+'<p><small>Both methods use the same mathematical principles. The difference is which property you are trying to determine.</small></p>';desc.hidden=false;};}
+for(const id of [...numericInputIds,'hn','doubleTarget'])$(id).addEventListener('input',()=>{desc.hidden=true;});
+for(const id of ['clear','practiceMode'])$(id).addEventListener('click',()=>{desc.hidden=true;});
+$('diagram').setAttribute('viewBox','0 0 640 380');draw();
+
+const satRows=[[["-40", "51.25", "0.0007054", "0.36081", "-0.036", "207.40", "207.37", "0.000", "225.86", "225.86", "0.00000", "0.96866", "0.96866"], ["-38", "56.86", "0.0007083", "0.32732", "2.475", "206.04", "208.51", "2.515", "224.61", "227.12", "0.01072", "0.95511", "0.96584"], ["-36", "62.95", "0.0007112", "0.29751", "4.992", "204.67", "209.66", "5.037", "223.35", "228.39", "0.02138", "0.94176", "0.96315"], ["-34", "69.56", "0.0007142", "0.27090", "7.517", "203.29", "210.81", "7.566", "222.09", "229.65", "0.03199", "0.92859", "0.96058"], ["-32", "76.71", "0.0007172", "0.24711", "10.05", "201.91", "211.96", "10.10", "220.81", "230.91", "0.04253", "0.91560", "0.95813"], ["-30", "84.43", "0.0007203", "0.22580", "12.59", "200.52", "213.11", "12.65", "219.52", "232.17", "0.05301", "0.90278", "0.95579"], ["-28", "92.76", "0.0007234", "0.20666", "15.13", "199.12", "214.25", "15.20", "218.22", "233.43", "0.06344", "0.89012", "0.95356"], ["-26", "101.73", "0.0007265", "0.18946", "17.69", "197.72", "215.40", "17.76", "216.92", "234.68", "0.07382", "0.87762", "0.95144"], ["-24", "111.37", "0.0007297", "0.17395", "20.25", "196.30", "216.55", "20.33", "215.59", "235.92", "0.08414", "0.86527", "0.94941"], ["-22", "121.72", "0.0007329", "0.15995", "22.82", "194.88", "217.70", "22.91", "214.26", "237.17", "0.09441", "0.85307", "0.94748"], ["-20", "132.82", "0.0007362", "0.14729", "25.39", "193.45", "218.84", "25.49", "212.91", "238.41", "0.10463", "0.84101", "0.94564"], ["-18", "144.69", "0.0007396", "0.13583", "27.98", "192.01", "219.98", "28.09", "211.55", "239.64", "0.11481", "0.82908", "0.94389"], ["-16", "157.38", "0.0007430", "0.12542", "30.57", "190.56", "221.13", "30.69", "210.18", "240.87", "0.12493", "0.81729", "0.94222"], ["-14", "170.93", "0.0007464", "0.11597", "33.17", "189.09", "222.27", "33.30", "208.79", "242.09", "0.13501", "0.80561", "0.94063"], ["-12", "185.37", "0.0007499", "0.10736", "35.78", "187.62", "223.40", "35.92", "207.38", "243.30", "0.14504", "0.79406", "0.93911"], ["-10", "200.74", "0.0007535", "0.099516", "38.40", "186.14", "224.54", "38.55", "205.96", "244.51", "0.15504", "0.78263", "0.93766"], ["-8", "217.08", "0.0007571", "0.092352", "41.03", "184.64", "225.67", "41.19", "204.52", "245.72", "0.16498", "0.77130", "0.93629"], ["-6", "234.44", "0.0007608", "0.085802", "43.66", "183.13", "226.80", "43.84", "203.07", "246.91", "0.17489", "0.76008", "0.93497"], ["-4", "252.85", "0.0007646", "0.079804", "46.31", "181.61", "227.92", "46.50", "201.60", "248.10", "0.18476", "0.74896", "0.93372"], ["-2", "272.36", "0.0007684", "0.074304", "48.96", "180.08", "229.04", "49.17", "200.11", "249.28", "0.19459", "0.73794", "0.93253"], ["0", "293.01", "0.0007723", "0.069255", "51.63", "178.53", "230.16", "51.86", "198.60", "250.45", "0.20439", "0.72701", "0.93139"], ["2", "314.84", "0.0007763", "0.064612", "54.30", "176.97", "231.27", "54.55", "197.07", "251.61", "0.21415", "0.71616", "0.93031"], ["4", "337.90", "0.0007804", "0.060338", "56.99", "175.39", "232.38", "57.25", "195.51", "252.77", "0.22387", "0.70540", "0.92927"], ["6", "362.23", "0.0007845", "0.056398", "59.68", "173.80", "233.48", "59.97", "193.94", "253.91", "0.23356", "0.69471", "0.92828"], ["8", "387.88", "0.0007887", "0.052762", "62.39", "172.19", "234.58", "62.69", "192.35", "255.04", "0.24323", "0.68410", "0.92733"], ["10", "414.89", "0.0007930", "0.049403", "65.10", "170.56", "235.67", "65.43", "190.73", "256.16", "0.25286", "0.67356", "0.92641"], ["12", "443.31", "0.0007975", "0.046295", "67.83", "168.92", "236.75", "68.18", "189.09", "257.27", "0.26246", "0.66308", "0.92554"], ["14", "473.19", "0.0008020", "0.043417", "70.57", "167.26", "237.83", "70.95", "187.42", "258.37", "0.27204", "0.65266", "0.92470"], ["16", "504.58", "0.0008066", "0.040748", "73.32", "165.58", "238.90", "73.73", "185.73", "259.46", "0.28159", "0.64230", "0.92389"], ["18", "537.52", "0.0008113", "0.038271", "76.08", "163.88", "239.96", "76.52", "184.01", "260.53", "0.29112", "0.63198", "0.92310"], ["20", "572.07", "0.0008161", "0.035969", "78.86", "162.16", "241.02", "79.32", "182.27", "261.59", "0.30063", "0.62172", "0.92234"], ["22", "608.27", "0.0008210", "0.033828", "81.64", "160.42", "242.06", "82.14", "180.49", "262.64", "0.31011", "0.61149", "0.92160"], ["24", "646.18", "0.0008261", "0.031834", "84.44", "158.65", "243.10", "84.98", "178.69", "263.67", "0.31958", "0.60130", "0.92088"], ["26", "685.84", "0.0008313", "0.029976", "87.26", "156.87", "244.12", "87.83", "176.85", "264.68", "0.32903", "0.59115", "0.92018"], ["28", "727.31", "0.0008366", "0.028242", "90.09", "155.05", "245.14", "90.69", "174.99", "265.68", "0.33846", "0.58102", "0.91948"], ["30", "770.64", "0.0008421", "0.026622", "92.93", "153.22", "246.14", "93.58", "173.08", "266.66", "0.34789", "0.57091", "0.91879"], ["32", "815.89", "0.0008478", "0.025108", "95.79", "151.35", "247.14", "96.48", "171.14", "267.62", "0.35730", "0.56082", "0.91811"], ["34", "863.11", "0.0008536", "0.023691", "98.66", "149.46", "248.12", "99.40", "169.17", "268.57", "0.36670", "0.55074", "0.91743"], ["36", "912.35", "0.0008595", "0.022364", "101.55", "147.54", "249.08", "102.33", "167.16", "269.49", "0.37609", "0.54066", "0.91675"], ["38", "963.68", "0.0008657", "0.021119", "104.45", "145.58", "250.04", "105.29", "165.10", "270.39", "0.38548", "0.53058", "0.91606"], ["40", "1017.1", "0.0008720", "0.019952", "107.38", "143.60", "250.97", "108.26", "163.00", "271.27", "0.39486", "0.52049", "0.91536"], ["42", "1072.8", "0.0008786", "0.018855", "110.32", "141.58", "251.89", "111.26", "160.86", "272.12", "0.40425", "0.51039", "0.91464"], ["44", "1130.7", "0.0008854", "0.017824", "113.28", "139.52", "252.80", "114.28", "158.67", "272.95", "0.41363", "0.50027", "0.91391"], ["46", "1191.0", "0.0008924", "0.016853", "116.26", "137.42", "253.68", "117.32", "156.43", "273.75", "0.42302", "0.49012", "0.91315"], ["48", "1253.6", "0.0008996", "0.015939", "119.26", "135.29", "254.55", "120.39", "154.14", "274.53", "0.43242", "0.47993", "0.91236"], ["52", "1386.2", "0.0009150", "0.014265", "125.33", "130.88", "256.21", "126.59", "149.39", "275.98", "0.45126", "0.45941", "0.91067"], ["56", "1529.1", "0.0009317", "0.012771", "131.49", "126.28", "257.77", "132.91", "144.38", "277.30", "0.47018", "0.43863", "0.90880"], ["60", "1682.8", "0.0009498", "0.011434", "137.76", "121.46", "259.22", "139.36", "139.10", "278.46", "0.48920", "0.41749", "0.90669"], ["65", "1891.0", "0.0009750", "0.009950", "145.77", "115.05", "260.82", "147.62", "132.02", "279.64", "0.51320", "0.39039", "0.90359"], ["70", "2118.2", "0.0010037", "0.008642", "154.01", "108.14", "262.15", "156.13", "124.32", "280.46", "0.53755", "0.36227", "0.89982"], ["75", "2365.8", "0.0010372", "0.007480", "162.53", "100.60", "263.13", "164.98", "115.85", "280.82", "0.56241", "0.33272", "0.89512"], ["80", "2635.3", "0.0010772", "0.006436", "171.40", "92.23", "263.63", "174.24", "106.35", "280.59", "0.58800", "0.30111", "0.88912"], ["85", "2928.2", "0.0011270", "0.005486", "180.77", "82.67", "263.44", "184.07", "95.44", "279.51", "0.61473", "0.26644", "0.88117"], ["90", "3246.9", "0.0011932", "0.004599", "190.89", "71.29", "262.18", "194.76", "82.35", "277.11", "0.64336", "0.22674", "0.87010"], ["95", "3594.1", "0.0012933", "0.003726", "202.40", "56.47", "258.87", "207.05", "65.21", "272.26", "0.67578", "0.17711", "0.85289"], ["100", "3975.1", "0.0015269", "0.002630", "218.72", "29.19", "247.91", "224.79", "33.58", "258.37", "0.72217", "0.08999", "0.81215"]], [["60", "-36.95", "0.0007098", "0.31121", "3.798", "205.32", "209.12", "3.841", "223.95", "227.79", "0.01634", "0.94807", "0.96441"], ["70", "-33.87", "0.0007144", "0.26929", "7.680", "203.20", "210.88", "7.730", "222.00", "229.73", "0.03267", "0.92775", "0.96042"], ["80", "-31.13", "0.0007185", "0.23753", "11.15", "201.30", "212.46", "11.21", "220.25", "231.46", "0.04711", "0.90999", "0.95710"], ["90", "-28.65", "0.0007223", "0.21263", "14.31", "199.57", "213.88", "14.37", "218.65", "233.02", "0.06008", "0.89419", "0.95427"], ["100", "-26.37", "0.0007259", "0.19254", "17.21", "197.98", "215.19", "17.28", "217.16", "234.44", "0.07188", "0.87995", "0.95183"], ["120", "-22.32", "0.0007324", "0.16212", "22.40", "195.11", "217.51", "22.49", "214.48", "236.97", "0.09275", "0.85503", "0.94779"], ["140", "-18.77", "0.0007383", "0.14014", "26.98", "192.57", "219.54", "27.08", "212.08", "239.16", "0.11087", "0.83368", "0.94456"], ["160", "-15.60", "0.0007437", "0.12348", "31.09", "190.27", "221.35", "31.21", "209.90", "241.11", "0.12693", "0.81496", "0.94190"], ["180", "-12.73", "0.0007487", "0.11041", "34.83", "188.16", "222.99", "34.97", "207.90", "242.86", "0.14139", "0.79826", "0.93965"], ["200", "-10.09", "0.0007533", "0.099867", "38.28", "186.21", "224.48", "38.43", "206.03", "244.46", "0.15457", "0.78316", "0.93773"], ["240", "-5.38", "0.0007620", "0.083897", "44.48", "182.67", "227.14", "44.66", "202.62", "247.28", "0.17794", "0.75664", "0.93458"], ["280", "-1.25", "0.0007699", "0.072352", "49.97", "179.50", "229.46", "50.18", "199.54", "249.72", "0.19829", "0.73381", "0.93210"], ["320", "2.46", "0.0007772", "0.063604", "54.92", "176.61", "231.52", "55.16", "196.71", "251.88", "0.21637", "0.71369", "0.93006"], ["360", "5.82", "0.0007841", "0.056738", "59.44", "173.94", "233.38", "59.72", "194.08", "253.81", "0.23270", "0.69566", "0.92836"], ["400", "8.91", "0.0007907", "0.051201", "63.62", "171.45", "235.07", "63.94", "191.62", "255.55", "0.24761", "0.67929", "0.92691"], ["450", "12.46", "0.0007985", "0.045619", "68.45", "168.54", "237.00", "68.81", "188.71", "257.53", "0.26465", "0.66069", "0.92535"], ["500", "15.71", "0.0008059", "0.041118", "72.93", "165.82", "238.75", "73.33", "185.98", "259.30", "0.28023", "0.64377", "0.92400"], ["550", "18.73", "0.0008130", "0.037408", "77.10", "163.25", "240.35", "77.54", "183.38", "260.92", "0.29461", "0.62821", "0.92282"], ["600", "21.55", "0.0008199", "0.034295", "81.02", "160.81", "241.83", "81.51", "180.90", "262.40", "0.30799", "0.61378", "0.92177"], ["650", "24.20", "0.0008266", "0.031646", "84.72", "158.48", "243.20", "85.26", "178.51", "263.77", "0.32051", "0.60030", "0.92081"], ["700", "26.69", "0.0008331", "0.029361", "88.24", "156.24", "244.48", "88.82", "176.21", "265.03", "0.33230", "0.58763", "0.91994"], ["750", "29.06", "0.0008395", "0.027371", "91.59", "154.08", "245.67", "92.22", "173.98", "266.20", "0.34345", "0.57567", "0.91912"], ["800", "31.31", "0.0008458", "0.025621", "94.79", "152.00", "246.79", "95.47", "171.82", "267.29", "0.35404", "0.56431", "0.91835"], ["850", "33.45", "0.0008520", "0.024069", "97.87", "149.98", "247.85", "98.60", "169.71", "268.31", "0.36413", "0.55349", "0.91762"], ["900", "35.51", "0.0008580", "0.022683", "100.83", "148.01", "248.85", "101.61", "167.66", "269.26", "0.37377", "0.54315", "0.91692"], ["950", "37.48", "0.0008641", "0.021438", "103.69", "146.10", "249.79", "104.51", "165.64", "270.15", "0.38301", "0.53323", "0.91624"], ["1000", "39.37", "0.0008700", "0.020313", "106.45", "144.23", "250.68", "107.32", "163.67", "270.99", "0.39189", "0.52368", "0.91558"], ["1200", "46.29", "0.0008934", "0.016715", "116.70", "137.11", "253.81", "117.77", "156.10", "273.87", "0.42441", "0.48863", "0.91303"], ["1400", "52.40", "0.0009166", "0.014107", "125.94", "130.43", "256.37", "127.22", "148.90", "276.12", "0.45315", "0.45734", "0.91050"], ["1600", "57.88", "0.0009400", "0.012123", "134.43", "124.04", "258.47", "135.93", "141.93", "277.86", "0.47911", "0.42873", "0.90784"], ["1800", "62.87", "0.0009639", "0.010559", "142.33", "117.83", "260.17", "144.07", "135.11", "279.17", "0.50294", "0.40204", "0.90498"], ["2000", "67.45", "0.0009886", "0.009288", "149.78", "111.73", "261.51", "151.76", "128.33", "280.09", "0.52509", "0.37675", "0.90184"], ["2500", "77.54", "0.0010566", "0.006936", "166.99", "96.47", "263.45", "169.63", "111.16", "280.79", "0.57531", "0.31695", "0.89226"], ["3000", "86.16", "0.0011406", "0.005275", "183.04", "80.22", "263.26", "186.46", "92.63", "279.09", "0.62118", "0.25776", "0.87894"]]];
+const spNames={T:'Temperature (°C)',P:'Pressure (kPa)',v:'Specific volume (m³/kg)',u:'Specific internal energy (kJ/kg)',h:'Specific enthalpy (kJ/kg)',s:'Specific entropy (kJ/(kg·K))'};
+let spQuestion=null,spSaved=null;
+const spPick=a=>a[Math.floor(Math.random()*a.length)];
+function spOptions(){const old=$('spProperty').value,t=$('spTable').value; $('spProperty').innerHTML='<option value="random">Random property</option>'+Object.keys(spNames).filter(k=>!(t==='0'&&k==='T')&&!(t==='1'&&k==='P')).map(k=>`<option value="${k}">${k==='T'?'Saturation temperature':k==='P'?'Saturation pressure':spNames[k].split(' (')[0]}</option>`).join(''); if([...$('spProperty').options].some(o=>o.value===old))$('spProperty').value=old;}
+function spGenerate(){let t=$('spTable').value,k=$('spProperty').value; t=t==='random'?(k==='T'?1:k==='P'?0:spPick([0,1])):Number(t); if(k==='random')k=spPick([t===0?'P':'T','v','u','h','s']); const phase=spPick(['f','g']), col=({v:[2,3],u:[4,6],h:[7,9],s:[10,12]}[k]||[1,1])[phase==='f'?0:1]; const rows=satRows[t],scale=t===0?10:1,x=t===0?'T':'P'; const eligible=rows.slice(0,-1).map((a,i)=>{const b=rows[i+1],lo=Number(a[0]),hi=Number(b[0]),span=hi-lo;return {a,b,min:Math.ceil((lo+.1*span)*scale-1e-9),max:Math.floor((lo+.9*span)*scale+1e-9)};}).filter(r=>r.min<=r.max); const {a,b,min,max}=spPick(eligible); const target=(min+Math.floor(Math.random()*(max-min+1)))/scale; const answer=interpolate(+a[0],+b[0],+a[col],+b[col],target); const phaseText=col===1?'saturated R-134a':'saturated R-134a '+(phase==='f'?'liquid':'vapour'); spQuestion={answer,k,x,target,a,b,col,symbol:col===1?k+'_sat':k+(phase==='f'?'_f':'_g')}; $('spQuestion').textContent=`Determine the ${col===1?(k==='T'?'saturation temperature':'saturation pressure'):spNames[k].split(' (')[0].toLowerCase()} of ${phaseText} at ${target} ${unitOf(spNames[x])} using linear interpolation.`; $('spData').innerHTML=`<tr><th>${spNames[x]}</th><th>${spNames[k]} (${k}<sub>${col===1?'sat':phase}</sub>)</th></tr><tr><td>${a[0]}</td><td>${a[col]}</td></tr><tr><td>${b[0]}</td><td>${b[col]}</td></tr>`; $('spSource').textContent='Source: Table A-'+(t===0?'11 — Temperature table, pp. 926–927':'12 — Pressure table, p. 928')+'.'; $('spAnswerLabel').textContent='Your answer ('+unitOf(spNames[k])+')'; $('spAnswer').value='';$('spFeedback').textContent='';$('spHintText').hidden=true;$('spReveal').disabled=true;$('spSolutionSection').hidden=true;}
+$('spTable').onchange=spOptions;spOptions();$('spGenerate').onclick=spGenerate;
+$('spMode').onclick=()=>{if(spSaved)return;spSaved={values:[...singleIds,'sx','sy'].map(id=>$(id).value),stage:singleStage};$('spManualFields').hidden=true;$('spPractice').hidden=false;$('spMode').classList.add('primary');$('spManual').classList.remove('primary');spGenerate();};
+$('spManual').onclick=()=>{if(!spSaved)return;[...singleIds,'sx','sy'].forEach((id,i)=>$(id).value=spSaved.values[i]);singleStage=spSaved.stage;spSaved=null;spActiveSymbol='';$('spManualFields').hidden=false;$('spPractice').hidden=true;$('spSolutionSection').hidden=false;$('spMode').classList.remove('primary');$('spManual').classList.add('primary');drawSingle();};
+$('spCheck').onclick=()=>{const n=$('spAnswer').valueAsNumber;if(!Number.isFinite(n)){ $('spFeedback').textContent='Enter a numerical answer first.';return;}const q=spQuestion,tol=q.k==='v'?0.00000005:q.k==='s'?0.000005:0.005;$('spFeedback').textContent=Math.abs(n-q.answer)<=tol+1e-12?'Correct!':'Not quite. Check your interpolation fraction and units.';$('spReveal').disabled=false;};
+$('spHint').onclick=()=>{$('spHintText').hidden=!$('spHintText').hidden;};
+$('spReveal').onclick=()=>{const q=spQuestion;$('sx').value=spNames[q.x];$('sy').value=spNames[q.k];singleIds.forEach((id,i)=>$(id).value=[q.a[0],q.b[0],q.a[q.col],q.b[q.col],q.target][i]);spActiveSymbol=q.symbol;singleStage=0;$('spSolutionSection').hidden=false;drawSingle();};
+
+
+// Introduction example shortcuts use the existing example and mode handlers.
+for(const [id,tab,manual,example] of [['introSingleExample','Single','spManual','singleExample'],['introForwardExample','Double','manualMode','reset'],['introPressureExample','Double','manualMode','waterExample'],['introTemperatureExample','Double','manualMode','temperatureExample']]){
+ $(id).onclick=()=>{ $('tab'+tab).click(); $(manual).click(); $(example).click(); $('tab'+tab).focus(); };
+}
+
+for(const id of ['reset','waterExample','temperatureExample','clear']){const old=$(id).onclick;$(id).onclick=()=>{$('independent').checked=false;$('rr0').value='';$('rr1').value='';old();};}
+$('session4').onclick=()=>{targetSelect.value='property';$('rn').value='Specific entropy (kJ/(kg·K))';$('cn').value='Pressure (MPa)';$('hn').value='Specific enthalpy (kJ/kg)';$('independent').checked=true;$('rr0').value='0.9389';$('rr1').value='0.9733';numericInputIds.forEach((id,i)=>$(id).value=['0.9267','0.9614','1.20','1.40','278.27','285.47','289.64','297.10','0.9462','1.30'][i]);stage=0;draw();desc.innerHTML='<p><b>Session 4 example</b> — Determine isentropic enthalpy at the known entropy and pressure. Interpolate at each bounding pressure using its own entropy bounds, then interpolate across pressure.</p>';desc.hidden=false;};
+for(const id of ['rn','cn','independent','rr0','rr1'])$(id).addEventListener('input',()=>{desc.hidden=true;});
+</script>
+</body>
+</html>
